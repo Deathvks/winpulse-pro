@@ -49,13 +49,24 @@ internal static partial class ProcessResourceMonitor
         return IsCloseableAppPath(path);
     }
 
+    internal static List<CloseableAppGroup> SelectAutoCloseGroups(IEnumerable<CloseableAppGroup> candidates) =>
+        candidates
+            .Where(group => group.IsMinimized && !group.IsForeground && group.TotalRamMb >= MinCloseableAppRamMb)
+            .ToList();
+
+    private static bool HasVisibleUnminimizedWindow(int pid) =>
+        !EnumWindows((window, _) =>
+            !IsWindowVisible(window) || IsIconic(window) ||
+            GetWindowThreadProcessId(window, out int owner) == 0 || owner != pid,
+            IntPtr.Zero);
+
     internal static List<CloseableAppGroup> FindCloseableApps(IReadOnlySet<string> excluded, string? activeGameName)
     {
         string? foreground = GetForegroundProcessName();
         using var current = Process.GetCurrentProcess();
         int sessionId = current.SessionId;
 
-        var grouped = new Dictionary<string, (List<CloseableAppTarget> Targets, double RamMb, bool HasWindow, bool Minimized, bool Foreground)>(
+        var grouped = new Dictionary<string, (List<CloseableAppTarget> Targets, double RamMb, bool HasWindow, bool Minimized, bool UnminimizedVisible, bool Foreground)>(
             StringComparer.OrdinalIgnoreCase);
 
         foreach (var proc in Process.GetProcesses())
@@ -73,17 +84,19 @@ internal static partial class ProcessResourceMonitor
                     IntPtr window = proc.MainWindowHandle;
                     bool hasWindow = window != IntPtr.Zero && IsWindowVisible(window);
                     bool minimized = hasWindow && IsMinimizedWindow(window, proc.Id);
+                    bool unminimizedVisible = (hasWindow && !minimized) || (window != IntPtr.Zero && HasVisibleUnminimizedWindow(proc.Id));
                     long? creation = ReadRunningCreationTime(proc.Id);
                     if (!creation.HasValue) continue;
 
                     if (!grouped.TryGetValue(name, out var entry))
-                        entry = (new List<CloseableAppTarget>(), 0, false, false,
+                        entry = (new List<CloseableAppTarget>(), 0, false, false, false,
                             string.Equals(name, foreground, StringComparison.OrdinalIgnoreCase));
 
                     entry.Targets.Add(new CloseableAppTarget(proc.Id, creation, window != IntPtr.Zero));
                     entry.RamMb += ramMb;
                     entry.HasWindow |= hasWindow || window != IntPtr.Zero;
                     entry.Minimized |= minimized;
+                    entry.UnminimizedVisible |= unminimizedVisible;
                     grouped[name] = entry;
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException or UnauthorizedAccessException)
@@ -98,7 +111,7 @@ internal static partial class ProcessResourceMonitor
                 pair.Key,
                 pair.Value.Targets.ToArray(),
                 Math.Round(pair.Value.RamMb, 1),
-                pair.Value.Minimized,
+                pair.Value.Minimized && !pair.Value.UnminimizedVisible && !pair.Value.Foreground,
                 pair.Value.Foreground))
             .OrderByDescending(group => group.TotalRamMb)
             .ToList();

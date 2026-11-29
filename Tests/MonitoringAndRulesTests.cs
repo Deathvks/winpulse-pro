@@ -59,6 +59,17 @@ public class MonitoringAndRulesTests
         Assert.False(ProcessResourceMonitor.IsCloseableAppCandidate("cs2", @"D:\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe", empty, "Code", "cs2"));
         Assert.False(ProcessResourceMonitor.IsCloseableAppCandidate("Code", @"C:\Program Files\Microsoft VS Code\Code.exe", empty, "Code", "cs2"));
         Assert.False(ProcessResourceMonitor.IsCloseableAppCandidate("obs64", @"C:\Program Files\obs-studio\bin\64bit\obs64.exe", empty, "Code", "cs2"));
+
+        var groups = new[]
+        {
+            new CloseableAppGroup("chrome", [new(1, 10, true)], 420.5, IsMinimized: true, IsForeground: false),
+            new CloseableAppGroup("msedge", [new(2, 11, true)], 280.0, IsMinimized: false, IsForeground: false),
+            new CloseableAppGroup("Code", [new(3, 12, true)], 510.0, IsMinimized: true, IsForeground: true),
+            new CloseableAppGroup("notepad", [new(4, 13, true)], 32.0, IsMinimized: true, IsForeground: false)
+        };
+        var selected = ProcessResourceMonitor.SelectAutoCloseGroups(groups);
+        var single = Assert.Single(selected);
+        Assert.Equal("chrome", single.ProcessName);
     }
 
     [Fact]

@@ -168,12 +168,15 @@
                                                    Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     </WrapPanel>
                                     <TextBlock x:Name="TxtQuickCleanupHint"
-                                               Text="Antes de jugar usa «Cerrar apps abiertas» (libera RAM real sin borrar cachés de shaders). Deja «Limpiar y liberar RAM» para mantenimiento puntual."
+                                               Text="Antes de jugar usa «Auto-cerrar 2.º plano» (cierra en 1 clic apps minimizadas +50 MB sin borrar shaders) o «Elegir apps…»."
                                                FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                     <WrapPanel Margin="0,12,0,0">
-                                        <Button x:Name="BtnQuickCloseApps" Content="Cerrar apps abiertas" Style="{StaticResource PrimaryBtn}"
+                                        <Button x:Name="BtnQuickAutoCloseApps" Content="Auto-cerrar 2.º plano" Style="{StaticResource PrimaryBtn}"
+                                                Padding="13,7" Margin="0,2,8,2" Click="BtnAutoCloseApps_Click"
+                                                ToolTip="Cierra en 1 clic las apps minimizadas (+50 MB) para liberar RAM real al instante. Respeta exclusiones, audio, launchers, juegos, documentos sin guardar y cachés de shaders."/>
+                                        <Button x:Name="BtnQuickCloseApps" Content="Elegir apps…" Style="{StaticResource SecondaryBtn}"
                                                 Padding="13,7" Margin="0,2,8,2" Click="BtnCloseApps_Click"
-                                                ToolTip="Elige qué programas abiertos cerrar para liberar RAM real sin borrar cachés de shaders ni tocar juegos."/>
+                                                ToolTip="Abre la lista de apps abiertas para elegir manualmente cuáles cerrar sin borrar cachés de shaders ni tocar juegos."/>
                                         <Button x:Name="BtnQuickTrimRam" Content="Solo liberar RAM" Style="{StaticResource SecondaryBtn}"
                                                 Padding="13,7" Margin="0,2,8,2" Click="BtnPurgeRam_Click"
                                                 ToolTip="Libera memoria residente de procesos en segundo plano al instante sin cerrar aplicaciones (útil solo si la RAM está muy llena)."/>
@@ -282,6 +285,17 @@
                                         <StackPanel>
                                             <ContentControl Content="Cambio automático al detectar juegos" Tag="{StaticResource GameGlyph}" Style="{StaticResource IconLabel}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                             <TextBlock Text="Detecta el perfil asignado al juego. WinPulse te avisa cuando hace falta autorizar la aplicación o la vuelta al perfil anterior." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="23,4,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border x:Name="AutoCloseAppsOnGameRow" Style="{StaticResource SettingRow}">
+                                    <DockPanel>
+                                        <CheckBox x:Name="SwAutoCloseAppsOnGame" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="AutoSwitch_Changed" Unchecked="AutoSwitch_Changed" Margin="14,0,0,0"
+                                                  AutomationProperties.Name="Cerrar apps minimizadas automáticamente al detectar un juego"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Cerrar apps minimizadas automáticamente al abrir un juego (Game Booster)" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="Al detectar un juego nuevo, cierra automáticamente apps minimizadas (+50 MB) respetando exclusiones, audio, launchers y documentos sin guardar. No borra cachés de shaders." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

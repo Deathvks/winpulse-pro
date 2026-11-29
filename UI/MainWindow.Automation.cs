@@ -18,12 +18,15 @@ namespace WinPulseOptimizer
         private long _retryAutomationAt;
         private string? _lastAutomationPermissionNotice;
         private string? _lastDgpuAppliedKey;
+        private string? _lastAutoClosedGameKey;
+        private bool _autoClosingApps;
         private string[] _includedGames = Array.Empty<string>();
         private string[] _excludedGames = Array.Empty<string>();
         private string[] _excludedBackgroundApps = Array.Empty<string>();
 
         private void LoadAutomationRules(AuditStore store)
         {
+            SwAutoCloseAppsOnGame.IsChecked = store.AutoCloseAppsOnGame;
             SwGameOnBattery.IsChecked = store.AutoGameOnBattery;
             SwAutoForceDgpu.IsChecked = store.AutoForceDedicatedGpu;
             SwSmartGamePriority.IsChecked = store.SmartGameScheduling;
@@ -168,7 +171,8 @@ namespace WinPulseOptimizer
                 string activeTag = _activeProfileTag;
                 bool detectGames = SwAutoGame.IsChecked == true;
                 bool smartScheduling = SwSmartGamePriority.IsChecked == true;
-                bool scanGames = detectGames || smartScheduling;
+                bool closeAppsOnGame = SwAutoCloseAppsOnGame.IsChecked == true;
+                bool scanGames = detectGames || smartScheduling || closeAppsOnGame;
                 string priorityTag = _lastAutomationTarget ?? activeTag;
                 var tracked = _trackedGame;
                 bool preferFastCheck = !approved && Environment.TickCount64 < _nextFullGameScanAt;
@@ -182,6 +186,7 @@ namespace WinPulseOptimizer
                 if (_systemChangeInProgress || _benchmarkCancellation != null || _networkTesting ||
                     SwPauseAutomationForTests.IsChecked == true || activeTag != _activeProfileTag || profiles != _gameProfiles ||
                     detectGames != (SwAutoGame.IsChecked == true) || smartScheduling != (SwSmartGamePriority.IsChecked == true) ||
+                    closeAppsOnGame != (SwAutoCloseAppsOnGame.IsChecked == true) ||
                     included != _includedGames || excluded != _excludedGames)
                     return;
 
@@ -215,6 +220,35 @@ namespace WinPulseOptimizer
                 else if (running == null)
                 {
                     _lastDgpuAppliedKey = null;
+                }
+
+                if (running != null && closeAppsOnGame)
+                {
+                    string closeKey = $"{running.Pid}:{running.CreationTime}";
+                    if (_lastAutoClosedGameKey != closeKey && !_autoClosingApps)
+                    {
+                        _lastAutoClosedGameKey = closeKey;
+                        _autoClosingApps = true;
+                        try
+                        {
+                            var backgroundExcluded = BuildBackgroundExclusionSet();
+                            var targets = await Task.Run(() =>
+                                ProcessResourceMonitor.SelectAutoCloseGroups(
+                                    ProcessResourceMonitor.FindCloseableApps(backgroundExcluded, running.Name)));
+                            if (targets.Count > 0 && !_forceExit && SwAutoCloseAppsOnGame.IsChecked == true)
+                            {
+                                var closeResult = await Task.Run(() => ProcessResourceMonitor.CloseAppGroupsAsync(targets));
+                                if (closeResult.ClosedProcesses > 0 && !_forceExit)
+                                    ReportClosedAppsResult(closeResult, targets.Count, "GAME BOOSTER · RAM LIBERADA",
+                                        $"Game Booster ({running.Name}): cerraste apps minimizadas");
+                            }
+                        }
+                        finally { _autoClosingApps = false; }
+                    }
+                }
+                else if (running == null)
+                {
+                    _lastAutoClosedGameKey = null;
                 }
 
                 if (smartScheduling && running != null)

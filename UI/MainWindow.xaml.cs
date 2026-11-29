@@ -854,7 +854,7 @@ namespace WinPulseOptimizer
             _loading = false;
             ResetAutomationOverride();
             bool batteryAutomation = _hasBattery != false && store.AutoBatteryChill;
-            TxtAutoStatus.Text = (store.AutoGameSwitch || batteryAutomation) ? "Vigilante activo" : "Vigilante pausado";
+            TxtAutoStatus.Text = (store.AutoGameSwitch || store.AutoCloseAppsOnGame || batteryAutomation) ? "Vigilante activo" : "Vigilante pausado";
             Log("Detección automática activada junto con el inicio optimizado.");
         }
 
@@ -968,6 +968,7 @@ namespace WinPulseOptimizer
             if (_loading) return;
             var store = HistoryManager.Load();
             store.AutoGameSwitch = SwAutoGame.IsChecked == true;
+            store.AutoCloseAppsOnGame = SwAutoCloseAppsOnGame.IsChecked == true;
             store.AutoBatteryChill = SwAutoBattery.IsChecked == true;
             store.AutoGameOnBattery = SwGameOnBattery.IsChecked == true;
             if (!HistoryManager.Save(store))
@@ -975,6 +976,7 @@ namespace WinPulseOptimizer
                 var previous = HistoryManager.Load();
                 _loading = true;
                 SwAutoGame.IsChecked = previous.AutoGameSwitch;
+                SwAutoCloseAppsOnGame.IsChecked = previous.AutoCloseAppsOnGame;
                 SwAutoBattery.IsChecked = previous.AutoBatteryChill;
                 SwGameOnBattery.IsChecked = previous.AutoGameOnBattery;
                 _loading = false;
@@ -983,10 +985,11 @@ namespace WinPulseOptimizer
             }
 
             ResetAutomationOverride();
+            _lastAutoClosedGameKey = null;
             bool batteryAutomation = _hasBattery != false && store.AutoBatteryChill;
-            TxtAutoStatus.Text = (store.AutoGameSwitch || batteryAutomation) ? "Vigilante activo" : "Vigilante pausado";
+            TxtAutoStatus.Text = (store.AutoGameSwitch || store.AutoCloseAppsOnGame || batteryAutomation) ? "Vigilante activo" : "Vigilante pausado";
             string batteryStatus = _hasBattery == false ? "" : $", Batería={(batteryAutomation ? "ON" : "OFF")}";
-            Log($"Automatización actualizada: Juegos={(store.AutoGameSwitch ? "ON" : "OFF")}{batteryStatus}.");
+            Log($"Automatización actualizada: Juegos={(store.AutoGameSwitch ? "ON" : "OFF")}, Auto-cierre={(store.AutoCloseAppsOnGame ? "ON" : "OFF")}{batteryStatus}.");
         }
 
         private void SystemPowerModeChanged(object sender, PowerModeChangedEventArgs e) =>
@@ -1422,6 +1425,62 @@ namespace WinPulseOptimizer
             UpdatePlanRecommendationCard();
         }
 
+        private HashSet<string> BuildBackgroundExclusionSet() =>
+            _excludedBackgroundApps
+                .Concat(_includedGames)
+                .Concat(_gameProfiles.SelectMany(profile => profile.Executables))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        private void ReportClosedAppsResult(CloseAppsResult result, int requestedCount, string cardTitle, string actionTitle)
+        {
+            string measurement = DescribeMemoryTrim(
+                new MemoryTrimResult(result.ClosedProcesses, result.RemainingProcesses, result.BeforeBytes, result.AfterBytes));
+            string details = $"Apps cerradas: {result.ClosedApps}/{requestedCount} ({result.ClosedProcesses} procesos). Cachés de shaders intactas.";
+            if (result.RemainingProcesses > 0)
+                details += $" {result.RemainingProcesses} proceso(s) siguieron abiertos (p. ej. guardando cambios).";
+            ShowChangeCard(cardTitle, measurement, details);
+            TxtQuickCleanupHint.Text = $"Último cierre de apps: {measurement.Replace(Environment.NewLine, " · ")}";
+            TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+            RecordAction(actionTitle, details, "Pestaña 0: Inicio y energía", 0, "RowMaintenance", measurement);
+            Log($"{measurement.Replace(Environment.NewLine, ". ")}. {details}");
+            RefreshTopProcesses();
+        }
+
+        private async void BtnAutoCloseApps_Click(object sender, RoutedEventArgs e)
+        {
+            if (_startingUp || _systemChangeInProgress || _benchmarkCancellation != null) return;
+            SetSystemChangeBusy(true, "Cerrando apps minimizadas en 2.º plano…");
+            try
+            {
+                var excluded = BuildBackgroundExclusionSet();
+                string? activeGame = _detectedGame;
+                var targets = await Task.Run(() =>
+                    ProcessResourceMonitor.SelectAutoCloseGroups(
+                        ProcessResourceMonitor.FindCloseableApps(excluded, activeGame)));
+
+                if (targets.Count == 0)
+                {
+                    ShowChangeCard("SIN APPS MINIMIZADAS", "No hay apps minimizadas pesadas que cerrar",
+                        "WinPulse solo cierra en 1 clic apps minimizadas (+50 MB) y respeta juegos, audio, drivers y tus exclusiones.");
+                    TxtQuickCleanupHint.Text = "No hay aplicaciones minimizadas (+50 MB) para cerrar en este momento.";
+                    TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+                    return;
+                }
+
+                ShowChangeCard("CERRANDO APPS EN CURSO", $"Cerrando {targets.Count} app(s) minimizada(s)…",
+                    "Sin borrar cachés de shaders ni tocar ventanas abiertas o juegos.");
+                var result = await Task.Run(() => ProcessResourceMonitor.CloseAppGroupsAsync(targets));
+                ReportClosedAppsResult(result, targets.Count, "RAM TRAS AUTO-CIERRE",
+                    "Auto-cerraste apps minimizadas para liberar RAM");
+            }
+            catch (Exception ex)
+            {
+                ShowChangeCard("AUTO-CIERRE DE APPS", "No se pudieron cerrar todas las apps", "Consulta el registro.");
+                Log($"Error al auto-cerrar aplicaciones: {ex.Message}");
+            }
+            finally { SetSystemChangeBusy(false); }
+        }
+
         private async void BtnCloseApps_Click(object sender, RoutedEventArgs e)
         {
             if (_startingUp || _systemChangeInProgress || _benchmarkCancellation != null) return;
@@ -1429,10 +1488,7 @@ namespace WinPulseOptimizer
             List<CloseableAppGroup> candidates;
             try
             {
-                var excluded = _excludedBackgroundApps
-                    .Concat(_includedGames)
-                    .Concat(_gameProfiles.SelectMany(profile => profile.Executables))
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var excluded = BuildBackgroundExclusionSet();
                 string? activeGame = _detectedGame;
                 candidates = await Task.Run(() => ProcessResourceMonitor.FindCloseableApps(excluded, activeGame));
             }
@@ -1462,18 +1518,8 @@ namespace WinPulseOptimizer
             try
             {
                 var result = await Task.Run(() => ProcessResourceMonitor.CloseAppGroupsAsync(dialog.SelectedGroups));
-                string measurement = DescribeMemoryTrim(
-                    new MemoryTrimResult(result.ClosedProcesses, result.RemainingProcesses, result.BeforeBytes, result.AfterBytes));
-                string details = $"Apps cerradas: {result.ClosedApps}/{dialog.SelectedGroups.Count} ({result.ClosedProcesses} procesos). Cachés de shaders intactas.";
-                if (result.RemainingProcesses > 0)
-                    details += $" {result.RemainingProcesses} proceso(s) siguieron abiertos (p. ej. guardando cambios).";
-                ShowChangeCard("RAM TRAS CERRAR APPS", measurement, details);
-                TxtQuickCleanupHint.Text = $"Último cierre de apps: {measurement.Replace(Environment.NewLine, " · ")}";
-                TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
-                RecordAction("Cerraste apps para liberar RAM", details, "Pestaña 0: Inicio y energía", 0,
-                    "RowMaintenance", measurement);
-                Log($"{measurement.Replace(Environment.NewLine, ". ")}. {details}");
-                RefreshTopProcesses();
+                ReportClosedAppsResult(result, dialog.SelectedGroups.Count, "RAM TRAS CERRAR APPS",
+                    "Cerraste apps para liberar RAM");
             }
             catch (Exception ex)
             {
