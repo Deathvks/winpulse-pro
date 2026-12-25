@@ -91,18 +91,23 @@ $manifestContent = $manifestTemplate.
 $manifestPath = Join-Path $stagingDir 'AppxManifest.xml'
 [IO.File]::WriteAllText($manifestPath, $manifestContent, [Text.UTF8Encoding]::new($false))
 
-# Build a single merged resources.pri for Store Assets so scale-200 / unplated variants resolve inside one MSIX
+# Build a single merged resources.pri preserving the Files/Assets/* resource paths expected by AppxManifest.xml
+$priRoot = Join-Path $outputDir 'PriRoot'
+if (Test-Path -LiteralPath $priRoot) { Remove-Item -LiteralPath $priRoot -Recurse -Force }
+New-Item -ItemType Directory -Path (Join-Path $priRoot 'Assets') -Force | Out-Null
+Copy-Item -Path (Join-Path $storeAssetsSource '*') -Destination (Join-Path $priRoot 'Assets') -Recurse -Force
+
 $priConfig = Join-Path $outputDir 'priconfig.xml'
 $priOut = Join-Path $stagingDir 'resources.pri'
 & $makepri createconfig /cf $priConfig /dq es /pv 10.0.0 /o | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "No se pudo crear priconfig.xml. Código $LASTEXITCODE." }
 $priXml = Get-Content -LiteralPath $priConfig -Raw -Encoding UTF8
 $priXml = [regex]::Replace($priXml, '<packaging>[\s\S]*?</packaging>', '<packaging />')
-$priXml = $priXml.Replace('<index root="\" startIndexAt="\">', '<index root="\" startIndexAt="Assets">')
 [IO.File]::WriteAllText($priConfig, $priXml, [Text.UTF8Encoding]::new($false))
-& $makepri new /pr $stagingDir /cf $priConfig /mn $manifestPath /of $priOut /o | Out-Null
+& $makepri new /pr $priRoot /cf $priConfig /mn $manifestPath /of $priOut /o | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "No se pudo generar resources.pri. Código $LASTEXITCODE." }
 Remove-Item -LiteralPath $priConfig -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $priRoot -Recurse -Force -ErrorAction SilentlyContinue
 
 $msixPath = Join-Path $outputDir "WinPulsePro-$appVersion-x64.msix"
 & $makeappx pack /d $stagingDir /p $msixPath /o

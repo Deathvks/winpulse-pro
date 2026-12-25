@@ -44,6 +44,19 @@ namespace WinPulseOptimizer
         bool SuspendHeavyServices, bool DisableUsbPciePowerSave, bool DisableNagle, bool LimitBackgroundApps
     );
 
+    [Flags]
+    public enum CleanupOptions
+    {
+        None = 0,
+        UserTemp = 1 << 0,
+        WindowsTemp = 1 << 1,
+        DnsCache = 1 << 2,
+        RecycleBin = 1 << 3,
+        ShaderCaches = 1 << 4,
+        TrimRam = 1 << 5,
+        SafeDefault = UserTemp | WindowsTemp | DnsCache
+    }
+
     public sealed record WindowsPowerPlanItem(Guid Id, string Name, bool IsActive)
     {
         public string Label => IsActive ? $"{Name} (Activo)" : Name;
@@ -468,6 +481,8 @@ namespace WinPulseOptimizer
         }
 
         private const string AutoStartTask = "WinPulseProAutoStart";
+        private const string AutoStartValue = "WinPulsePro";
+        private const string AutoStartRegistryPath = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
         internal static void UpdateScheduledLaunchPath(string executable)
         {
@@ -530,16 +545,64 @@ namespace WinPulseOptimizer
                 """);
         }
 
+        private static string? QueryLegacyAutoStartTaskXml()
+        {
+            var start = new ProcessStartInfo(SystemExecutable("schtasks.exe"))
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            start.ArgumentList.Add("/query");
+            start.ArgumentList.Add("/tn");
+            start.ArgumentList.Add(AutoStartTask);
+            start.ArgumentList.Add("/xml");
+
+            using var process = Process.Start(start) ?? throw new IOException("No se pudo ejecutar schtasks.exe.");
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(10_000))
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+                throw new TimeoutException("schtasks.exe agotó el tiempo de espera al consultar la tarea de inicio.");
+            }
+
+            string stdout = output.GetAwaiter().GetResult();
+            string stderr = error.GetAwaiter().GetResult();
+            if (process.ExitCode == 0 && !string.IsNullOrWhiteSpace(stdout))
+                return stdout;
+            if (stderr.Contains("acceso denegado", StringComparison.OrdinalIgnoreCase) ||
+                stderr.Contains("access is denied", StringComparison.OrdinalIgnoreCase))
+                throw new UnauthorizedAccessException("Windows bloqueó la lectura de la tarea de inicio antigua.");
+            if (process.ExitCode == 1 && string.IsNullOrWhiteSpace(stdout))
+                return null;
+            string detail = string.IsNullOrWhiteSpace(stderr) ? $"código {process.ExitCode}" : stderr.Trim();
+            throw new IOException($"No se pudo consultar la tarea de inicio antigua: {detail}");
+        }
+
+        internal static string ParseAutoStartTaskXml(string xml)
+        {
+            var doc = System.Xml.Linq.XDocument.Parse(xml);
+            var settings = doc.Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "Settings");
+            var enabled = settings?.Elements().FirstOrDefault(e => e.Name.LocalName == "Enabled")?.Value?.Trim();
+            return string.Equals(enabled, "false", StringComparison.OrdinalIgnoreCase) ? "Disabled" : "Enabled";
+        }
+
+        private static string ReadLegacyAutoStartTaskState() =>
+            QueryLegacyAutoStartTaskXml() is { } xml ? ParseAutoStartTaskXml(xml) : "Absent";
+
         private static string ReadAutoStart()
         {
-            string result = RunPowerShell("$task = Get-ScheduledTask | " +
-                $"Where-Object {{ $_.TaskPath -eq '\\' -and $_.TaskName -eq '{AutoStartTask}' }}; " +
-                "if ($null -eq $task) { 'Absent' } elseif ($task.State -eq 'Disabled') { 'Disabled' } else { 'Enabled' }");
-            return result.Trim() switch
-            {
-                "Absent" or "Disabled" or "Enabled" => result.Trim(),
-                _ => throw new IOException("Windows no devolvió el estado de la tarea de inicio.")
-            };
+            if (Registry.CurrentUser.OpenSubKey(AutoStartRegistryPath)?.GetValue(AutoStartValue) != null)
+                return "Enabled";
+            return ReadLegacyAutoStartTaskState();
+        }
+
+        internal static bool HasLegacyAutoStartTask()
+        {
+            try { return ReadLegacyAutoStartTaskState() != "Absent"; }
+            catch { return false; }
         }
 
         public static bool? IsAutoStartEnabled()
@@ -553,44 +616,40 @@ namespace WinPulseOptimizer
             string current = ReadAutoStart();
             TrackProfileSetting("task", AutoStartTask, "Iniciar WinPulse con Windows",
                 current == "Enabled" ? "Activado" : "Desactivado", enable ? "Activado" : "Desactivado", null);
-            if ((current == "Enabled") == enable) return;
+            if ((current == "Enabled") == enable && !HasLegacyAutoStartTask()) return;
             Remember("task", AutoStartTask, current);
             RestoreAutoStart(enable ? "Enabled" : "Disabled");
         }
 
+        private static void DeleteLegacyAutoStartTaskIfPresent()
+        {
+            if (ReadLegacyAutoStartTaskState() == "Absent") return;
+            RunChecked("schtasks.exe", "/delete", "/tn", AutoStartTask, "/f");
+        }
+
         private static void RestoreAutoStart(string desired)
         {
-            string current = ReadAutoStart();
-            if (current == desired) return;
-            if (desired == "Absent")
-                RunCommand("schtasks.exe", $"/delete /tn {AutoStartTask} /f");
-            else if (current == "Absent" && desired == "Enabled")
+            bool enabled = desired == "Enabled";
+            if (enabled)
             {
                 string exePath = StoreDistribution.ResolveAutoStartExecutablePath(Environment.ProcessPath);
-                string target = exePath.Replace("'", "''");
-                string user = $@"{Environment.UserDomainName}\{Environment.UserName}".Replace("'", "''");
-                RunPowerShell($$"""
-                    $target = '{{target}}'
-                    $user = '{{user}}'
-                    $action = New-ScheduledTaskAction -Execute $target -Argument '--minimized' -WorkingDirectory (Split-Path -LiteralPath $target)
-                    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
-                    $trigger.Delay = 'PT5S'
-                    $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-                    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-                        -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -StartWhenAvailable
-                    Register-ScheduledTask -TaskName '{{AutoStartTask}}' -TaskPath '\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-                    """);
-            }
-            else if (current != "Absent" && desired is "Enabled" or "Disabled")
-            {
-                if (desired == "Enabled")
-                    UpdateScheduledLaunchPath(StoreDistribution.ResolveAutoStartExecutablePath(Environment.ProcessPath));
-                RunCommand("schtasks.exe", $"/change /tn {AutoStartTask} /{(desired == "Enabled" ? "enable" : "disable")}");
+                using var run = Registry.CurrentUser.CreateSubKey(AutoStartRegistryPath, writable: true)
+                    ?? throw new IOException("No se pudo abrir el inicio automático de esta cuenta de Windows.");
+                string command = $"\"{exePath}\" --minimized";
+                run.SetValue(AutoStartValue, command, RegistryValueKind.String);
+                if (!string.Equals(run.GetValue(AutoStartValue)?.ToString(), command, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Windows no confirmó el inicio automático de WinPulse.");
+                if (WindowsElevation.IsAdministrator)
+                    DeleteLegacyAutoStartTaskIfPresent();
             }
             else
-                throw new IOException("Ya no existe la tarea de inicio que se quería restaurar.");
+            {
+                using (var run = Registry.CurrentUser.OpenSubKey(AutoStartRegistryPath, writable: true))
+                    run?.DeleteValue(AutoStartValue, throwOnMissingValue: false);
+                DeleteLegacyAutoStartTaskIfPresent();
+            }
 
-            if (ReadAutoStart() != desired)
+            if ((ReadAutoStart() == "Enabled") != enabled)
                 throw new IOException("Windows no confirmó el cambio de inicio automático.");
         }
 
@@ -1008,34 +1067,72 @@ namespace WinPulseOptimizer
         internal static void NotifyPersonalizationChanged() =>
             SendMessageTimeout(new IntPtr(0xFFFF), 0x001A, IntPtr.Zero, "ImmersiveColorSet", 0x0002, 500, out _);
 
-        public static Task<int> CleanTemporaryFilesAsync() => Task.Run(() =>
+        internal static string[] GetCleanupDirectories(CleanupOptions options, string localAppData, string tempPath)
+        {
+            var dirs = new List<string>();
+            if (options.HasFlag(CleanupOptions.UserTemp) && !string.IsNullOrWhiteSpace(tempPath))
+                dirs.Add(tempPath);
+            if (options.HasFlag(CleanupOptions.ShaderCaches) && !string.IsNullOrWhiteSpace(localAppData))
+            {
+                dirs.Add(Path.Combine(localAppData, "D3DSCache"));
+                dirs.Add(Path.Combine(localAppData, "NVIDIA", "DXCache"));
+                dirs.Add(Path.Combine(localAppData, "NVIDIA", "GLCache"));
+                dirs.Add(Path.Combine(localAppData, "AMD", "DxCache"));
+                dirs.Add(Path.Combine(localAppData, "AMD", "DxcCache"));
+                dirs.Add(Path.Combine(localAppData, "AMD", "GLCache"));
+                dirs.Add(Path.Combine(localAppData, "AMD", "VkCache"));
+            }
+            return dirs.ToArray();
+        }
+
+        public static Task<(int UserTempDeleted, int ShaderFilesDeleted)> CleanUserFilesAsync(CleanupOptions options) => Task.Run(() =>
         {
             string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string[] dirs =
-            {
-                Path.GetTempPath(),
-                Path.Combine(localApp, "D3DSCache"),
-                Path.Combine(localApp, "NVIDIA", "DXCache"),
-                Path.Combine(localApp, "NVIDIA", "GLCache"),
-                Path.Combine(localApp, "AMD", "DxCache"),
-                Path.Combine(localApp, "AMD", "DxcCache"),
-                Path.Combine(localApp, "AMD", "GLCache"),
-                Path.Combine(localApp, "AMD", "VkCache")
-            };
-
-            return DeleteFilesInDirectories(dirs);
+            string tempPath = Path.GetTempPath();
+            int userTemp = options.HasFlag(CleanupOptions.UserTemp)
+                ? DeleteFilesInDirectories(GetCleanupDirectories(CleanupOptions.UserTemp, localApp, tempPath))
+                : 0;
+            int shaders = options.HasFlag(CleanupOptions.ShaderCaches)
+                ? DeleteFilesInDirectories(GetCleanupDirectories(CleanupOptions.ShaderCaches, localApp, tempPath))
+                : 0;
+            return (userTemp, shaders);
         });
 
-        public static Task<int> CompleteDiskMaintenanceAsync() => Task.Run(() =>
+        public static Task<int> CleanTemporaryFilesAsync() =>
+            CleanUserFilesAsync(CleanupOptions.UserTemp | CleanupOptions.ShaderCaches)
+                .ContinueWith(task => task.Result.UserTempDeleted + task.Result.ShaderFilesDeleted, TaskScheduler.Default);
+
+        public static Task FlushDnsCacheAsync() => Task.Run(() => RunCommand("ipconfig.exe", "/flushdns"));
+
+        public static Task<bool> EmptyRecycleBinAsync() => Task.Run(() =>
         {
-            int windowsTempDeleted = DeleteFilesInDirectories(new[]
-            {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")
-            });
+            const uint NoConfirmation = 0x00000001;
+            const uint NoProgressUi = 0x00000002;
+            const uint NoSound = 0x00000004;
+            const int EmptyUnexpected = unchecked((int)0x8000FFFF);
+
+            int hr = SHEmptyRecycleBin(IntPtr.Zero, null, NoConfirmation | NoProgressUi | NoSound);
+            if (hr == 0) return true;
+            if (hr == EmptyUnexpected) return false;
+            throw new IOException($"Windows no pudo vaciar la Papelera de reciclaje (código 0x{hr:X8}).");
+        });
+
+        public static Task<int> CompleteDiskMaintenanceAsync(CleanupOptions options = CleanupOptions.WindowsTemp | CleanupOptions.DnsCache) => Task.Run(() =>
+        {
+            int windowsTempDeleted = options.HasFlag(CleanupOptions.WindowsTemp)
+                ? DeleteFilesInDirectories(new[]
+                {
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")
+                })
+                : 0;
             // Windows 10/11 ya ejecuta TRIM automático y en tiempo real; omitir Optimize-Volume -ReTrim aquí evita bloquear el SSD.
-            RunCommand("ipconfig.exe", "/flushdns");
+            if (options.HasFlag(CleanupOptions.DnsCache))
+                RunCommand("ipconfig.exe", "/flushdns");
             return windowsTempDeleted;
         });
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHEmptyRecycleBin(IntPtr hwnd, string? pszRootPath, uint dwFlags);
 
         private static int DeleteFilesInDirectories(System.Collections.Generic.IEnumerable<string> directories)
         {

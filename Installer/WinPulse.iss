@@ -2,6 +2,11 @@
 AppId=WinPulsePro
 AppName=WinPulse Pro
 AppVersion={#AppVersion}
+AppVerName=WinPulse Pro {#AppVersion}
+AppPublisher=Deathvks
+AppPublisherURL=https://github.com/Deathvks/winpulse-pro
+AppSupportURL=https://github.com/Deathvks/winpulse-pro/issues
+AppUpdatesURL=https://github.com/Deathvks/winpulse-pro/releases/latest
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName=WinPulse Pro
 VersionInfoDescription=Instalador de WinPulse Pro
@@ -9,16 +14,20 @@ DefaultDirName={commonpf64}\WinPulse Pro
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
-CreateAppDir=no
-Uninstallable=no
+CreateAppDir=yes
+Uninstallable=yes
+UninstallDisplayName=WinPulse Pro
+UninstallDisplayIcon={app}\WinPulseOptimizer.exe
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
-CloseApplications=no
+CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
 SetupIconFile=..\Assets\WinPulse.ico
 OutputBaseFilename=WinPulseSetup
 Compression=lzma2/fast
+SolidCompression=no
 WizardStyle=modern
 
 [Languages]
@@ -28,16 +37,28 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 #ifdef OfflineRuntimeInstaller
 Source: "{#OfflineRuntimeInstaller}"; DestName: "WindowsDesktopRuntime-x64.exe"; Flags: dontcopy
 #endif
-Source: "{#AppExecutable}"; DestName: "WinPulseOptimizer.exe"; Flags: dontcopy
+Source: "{#AppDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{commonprograms}\WinPulse Pro"; Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; IconFilename: "{app}\WinPulseOptimizer.exe"
+
+[UninstallDelete]
+Type: files; Name: "{app}\Uninstall-*.exe"
 
 [Run]
-Filename: "{commonpf64}\WinPulse Pro\WinPulseOptimizer.exe"; WorkingDir: "{commonpf64}\WinPulse Pro"; Description: "Abrir WinPulse Pro"; Flags: postinstall nowait runasoriginaluser skipifsilent
+Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; Description: "Abrir WinPulse Pro"; Flags: postinstall nowait runasoriginaluser skipifsilent
 
 [Code]
 #ifndef OfflineRuntimeInstaller
 var
   RuntimeDownloadPage: TDownloadWizardPage;
 #endif
+
+const
+  LegacyUninstallKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinPulsePro';
+  AutoStartRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  AutoStartRunValue = 'WinPulsePro';
+  LegacyAutoStartTask = 'WinPulseProAutoStart';
 
 function HasRuntimeFiles(const FrameworkName, RequiredFile: String): Boolean;
 var
@@ -106,10 +127,31 @@ begin
 #endif
 end;
 
+procedure CleanupLegacyInstallation;
+var
+  Entry: TFindRec;
+  LegacyHelper, AppDir: String;
+begin
+  AppDir := ExpandConstant('{app}');
+  if FindFirst(AppDir + '\Uninstall-*.exe', Entry) then
+  begin
+    try
+      repeat
+        if (Entry.Attributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
+          DeleteFile(AppDir + '\' + Entry.Name);
+      until not FindNext(Entry);
+    finally
+      FindClose(Entry);
+    end;
+  end;
+
+  if RegQueryStringValue(HKLM64, LegacyUninstallKey, 'WinPulseUninstaller', LegacyHelper) then
+    RegDeleteKeyIncludingSubkeys(HKLM64, LegacyUninstallKey);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ExitCode: Integer;
-  Output: TExecOutput;
 begin
   Result := '';
   try
@@ -140,18 +182,28 @@ begin
         exit;
       end;
     end;
-
-    WizardForm.PreparingLabel.Caption := 'Instalando WinPulse Pro…';
-    ExtractTemporaryFile('WinPulseOptimizer.exe');
-    if not ExecAndCaptureOutput(ExpandConstant('{tmp}\WinPulseOptimizer.exe'), '--install-only',
-                                ExpandConstant('{sys}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode, Output) then
-      Result := 'No se pudo iniciar la instalación de WinPulse. ' + SysErrorMessage(ExitCode)
-    else if ExitCode = 2 then
-      SuppressibleMsgBox('WinPulse quedó instalado con avisos.' + #13#10 + StringJoin(#13#10, Output.StdErr),
-        mbInformation, MB_OK, IDOK)
-    else if ExitCode <> 0 then
-      Result := 'No se pudo instalar WinPulse. Código: ' + IntToStr(ExitCode) + '.' + #13#10 + StringJoin(#13#10, Output.StdErr);
   except
-    Result := 'No se pudo completar la instalación. ' + GetExceptionMessage;
+    Result := 'No se pudo completar la preparación de la instalación. ' + GetExceptionMessage;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    CleanupLegacyInstallation;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  RunValue: String;
+  ExitCode: Integer;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    if RegQueryStringValue(HKCU, AutoStartRunKey, AutoStartRunValue, RunValue) and
+       (Pos('winpulseoptimizer.exe', Lowercase(RunValue)) > 0) then
+      RegDeleteValue(HKCU, AutoStartRunKey, AutoStartRunValue);
+    Exec(ExpandConstant('{sys}\schtasks.exe'), '/delete /tn ' + LegacyAutoStartTask + ' /f',
+         ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, ExitCode);
   end;
 end;

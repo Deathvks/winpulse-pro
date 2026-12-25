@@ -180,9 +180,9 @@
                                         <Button x:Name="BtnQuickTrimRam" Content="Solo liberar RAM" Style="{StaticResource SecondaryBtn}"
                                                 Padding="13,7" Margin="0,2,8,2" Click="BtnPurgeRam_Click"
                                                 ToolTip="Libera memoria residente de procesos en segundo plano al instante sin cerrar aplicaciones (útil solo si la RAM está muy llena)."/>
-                                        <Button x:Name="BtnQuickCleanAndRam" Content="Limpiar y liberar RAM" Style="{StaticResource SecondaryBtn}"
+                                        <Button x:Name="BtnQuickCleanAndRam" Content="Limpiar sistema…" Style="{StaticResource SecondaryBtn}"
                                                 Padding="13,7" Margin="0,2,0,2" Click="BtnMaintenance_Click"
-                                                ToolTip="Mantenimiento puntual: borra temporales (%TEMP%, Windows\Temp y caché de shaders), vacía la caché DNS y libera memoria RAM."/>
+                                                ToolTip="Elige qué limpiar: temporales, Windows\Temp, caché DNS, Papelera y (opcionalmente, desmarcado por defecto) cachés de shaders y RAM."/>
                                     </WrapPanel>
                                 </StackPanel>
                             </Grid>

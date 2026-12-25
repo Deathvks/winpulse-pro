@@ -13,12 +13,15 @@ internal enum SystemAction
 internal sealed record SystemRequest(SystemAction Action, string? Name = null, bool Enabled = false,
     UsageProfile Power = UsageProfile.GamingMax, TweakState? Values = null, Guid Adapter = default,
     EthernetOption Ethernet = default, bool UserScope = false, string Title = "", string PreviousProfile = "",
-    string? AutomaticProfile = null, bool ReplaceAutomation = false, bool ReportProfile = false)
+    string? AutomaticProfile = null, bool ReplaceAutomation = false, bool ReportProfile = false,
+    CleanupOptions Cleanup = CleanupOptions.None)
 {
     internal bool RequiresAdministrator => Action switch
     {
         SystemAction.Tweak => Name is not ("SwGameMode" or "SwWindowedOpt" or "SwBgApps" or "SwFastUi" or "SwMouseAccel" or "SwTransparency"),
+        SystemAction.AutoStart => OptimizerEngine.HasLegacyAutoStartTask(),
         SystemAction.StartupApp => !UserScope,
+        SystemAction.DiskMaintenance => Cleanup == CleanupOptions.None || Cleanup.HasFlag(CleanupOptions.WindowsTemp),
         _ => true
     };
 }
@@ -44,7 +47,10 @@ internal static class SystemOperations
             case SystemAction.RestorePoint:
                 return new(Notice: await OptimizerEngine.CreateRestorePointAsync());
             case SystemAction.DiskMaintenance:
-                int systemTempDeleted = await OptimizerEngine.CompleteDiskMaintenanceAsync();
+                var diskOptions = request.Cleanup == CleanupOptions.None
+                    ? CleanupOptions.WindowsTemp | CleanupOptions.DnsCache
+                    : request.Cleanup;
+                int systemTempDeleted = await OptimizerEngine.CompleteDiskMaintenanceAsync(diskOptions);
                 return new(Changed: systemTempDeleted > 0, Notice: systemTempDeleted.ToString(System.Globalization.CultureInfo.InvariantCulture));
             default:
                 Action apply = request.Action switch

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $DotNetExe,
     [Parameter(Mandatory)] [string] $IsccExe,
@@ -38,15 +38,33 @@ if ($RuntimeInstaller) {
 
 $publishDir = Join-Path $repo "bin\InstallerPayload-$appVersion"
 $setupDir = Join-Path $repo "bin\WinPulsePro-$appVersion"
-$publishArguments = @('publish', $projectPath, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'false',
-    '-p:PublishSingleFile=true', '-o', $publishDir)
+if (Test-Path -LiteralPath $publishDir) { Remove-Item -LiteralPath $publishDir -Recurse -Force }
+New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
+
+# Publish standard multi-file framework-dependent output (no PublishSingleFile PE overlay)
+# so Inno Setup installs directly into Program Files instead of launching a dropper from %TEMP%.
+$publishArguments = @(
+    'publish', $projectPath,
+    '-c', 'Release',
+    '-r', 'win-x64',
+    '--self-contained', 'false',
+    '-p:PublishSingleFile=false',
+    '-p:AppHostDotNetSearch=Global',
+    '-o', $publishDir
+)
 if ($NoRestore) { $publishArguments += '--no-restore' }
 & $dotnet @publishArguments
 if ($LASTEXITCODE -ne 0) { throw "No se pudo publicar WinPulse. Código $LASTEXITCODE." }
 
-$payload = Join-Path $publishDir 'WinPulseOptimizer.exe'
+Get-ChildItem -LiteralPath $publishDir -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force
+foreach ($requiredFile in @('WinPulseOptimizer.exe', 'WinPulseOptimizer.dll', 'WinPulseOptimizer.runtimeconfig.json')) {
+    if (!(Test-Path -LiteralPath (Join-Path $publishDir $requiredFile))) {
+        throw "Falta el archivo publicado requerido: $requiredFile."
+    }
+}
+
 & $iscc "/O$setupDir" "/F$setupName" "/DAppVersion=$appVersion" "/DRuntimeVersion=$runtimeVersion" `
-    "/DAppExecutable=$payload" @runtimeArguments (Join-Path $PSScriptRoot 'WinPulse.iss')
+    "/DAppDir=$publishDir" @runtimeArguments (Join-Path $PSScriptRoot 'WinPulse.iss')
 if ($LASTEXITCODE -ne 0) { throw "No se pudo compilar el instalador. Código $LASTEXITCODE." }
 
 Get-Item -LiteralPath (Join-Path $setupDir "$setupName.exe")

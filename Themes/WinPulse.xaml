@@ -564,7 +564,10 @@
                                       StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Width="11" Height="6" Stretch="Uniform" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                 <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
-                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" VerticalAlignment="Center"/>
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                  VerticalAlignment="Center"/>
                             </DockPanel>
                         </Border>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"

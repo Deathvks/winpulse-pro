@@ -41,6 +41,12 @@ internal static class WindowsElevation
         {
             throw new OperationCanceledException("Cancelaste el permiso de administrador.");
         }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 225)
+        {
+            throw new IOException(
+                "Windows Defender o tu antivirus bloqueó la ejecución de WinPulse con permisos de administrador (error 225). " +
+                "Revisa Seguridad de Windows → Historial de protección y permite WinPulseOptimizer.exe.", ex);
+        }
     }
 
     internal static async Task<SystemResult> RunAsync(SystemRequest request)

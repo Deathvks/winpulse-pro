@@ -458,8 +458,9 @@ namespace WinPulseOptimizer
         {
             if (_loading) return;
             bool enable = SwStartWithWindows.IsChecked == true;
-            bool? current = await Task.Run(OptimizerEngine.IsAutoStartEnabled);
-            if (current == enable)
+            var (current, hasLegacyTask) = await Task.Run(() =>
+                (OptimizerEngine.IsAutoStartEnabled(), OptimizerEngine.HasLegacyAutoStartTask()));
+            if (current == enable && !hasLegacyTask)
             {
                 ShowChangeCard("AJUSTE YA APLICADO",
                     enable ? "El inicio con Windows ya estaba activado" : "El inicio con Windows ya estaba desactivado",
@@ -469,7 +470,9 @@ namespace WinPulseOptimizer
             }
             await ApplySystemChangeAsync(
                 enable ? "Activaste el inicio silencioso con Windows" : "Desactivaste el inicio silencioso con Windows",
-                "Guardar este cambio en la tarea de inicio de Windows requiere permiso de administrador.",
+                hasLegacyTask
+                    ? "Se retirará la tarea de inicio antigua de WinPulse para evitar duplicados o bloqueos."
+                    : "WinPulse se iniciará minimizado en esta cuenta de Windows.",
                 "Pestaña 0: Automatización inteligente", 0, "", new(SystemAction.AutoStart, Enabled: enable));
         }
 
@@ -1609,54 +1612,120 @@ namespace WinPulseOptimizer
         private async void BtnMaintenance_Click(object sender, RoutedEventArgs e)
         {
             if (_startingUp || _systemChangeInProgress || _benchmarkCancellation != null) return;
-            SetSystemChangeBusy(true, "Limpiando temporales y cachés…");
-            ShowChangeCard("MANTENIMIENTO EN CURSO", "Limpiando archivos temporales y cachés…",
-                "Eliminando temporales de usuario y cachés de shaders.");
-            TxtQuickCleanupHint.Text = "Limpiando archivos temporales y cachés…";
+            var dialog = new CleanupWindow { Owner = this };
+            if (dialog.ShowDialog() != true || dialog.SelectedOptions == CleanupOptions.None) return;
+
+            var options = dialog.SelectedOptions;
+            SetSystemChangeBusy(true, "Ejecutando limpieza seleccionada…");
+            ShowChangeCard("MANTENIMIENTO EN CURSO", "Ejecutando la limpieza seleccionada…",
+                options.HasFlag(CleanupOptions.ShaderCaches)
+                    ? "Incluye cachés de shaders GPU según tu selección."
+                    : "Las cachés de shaders GPU permanecerán intactas.");
+            TxtQuickCleanupHint.Text = "Ejecutando limpieza seleccionada…";
             TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
-            Log("Iniciando limpieza de archivos temporales y cachés.");
+            Log($"Iniciando limpieza selectiva ({options}).");
+
             string? measurement = null;
             string? measurementDetail = null;
             try
             {
-                int filesDeleted = await OptimizerEngine.CleanTemporaryFilesAsync();
+                int userTempDeleted = 0;
+                int shaderFilesDeleted = 0;
                 int systemFilesDeleted = 0;
-                bool elevatedCompleted = false;
+                bool dnsFlushed = false;
+                bool recycleEmptied = false;
+                var summaryParts = new List<string>();
 
-                TxtBusyStatus.Text = "Limpiando Windows\\Temp y DNS…";
-                ShowChangeCard("MANTENIMIENTO EN CURSO", "Limpiando Windows\\Temp y caché DNS…",
-                    $"Temporales de usuario eliminados: {filesDeleted}. Autoriza administrador si deseas limpiar también Windows\\Temp y DNS.");
-                try
+                if (options.HasFlag(CleanupOptions.UserTemp) || options.HasFlag(CleanupOptions.ShaderCaches))
                 {
-                    var diskResult = await RunSystemRequestAsync(new(SystemAction.DiskMaintenance),
-                        "Limpiar Windows\\Temp y vaciar la caché DNS.");
-                    systemFilesDeleted = int.TryParse(diskResult.Notice, System.Globalization.NumberStyles.Integer,
-                        System.Globalization.CultureInfo.InvariantCulture, out int sysDeleted) ? sysDeleted : 0;
-                    elevatedCompleted = true;
-                }
-                catch (OperationCanceledException)
-                {
-                    Log("Se omitió la limpieza elevada (Windows\\Temp y DNS) al cancelar el permiso de administrador.");
+                    (userTempDeleted, shaderFilesDeleted) = await OptimizerEngine.CleanUserFilesAsync(options);
+                    if (options.HasFlag(CleanupOptions.UserTemp))
+                        summaryParts.Add($"%TEMP%: {userTempDeleted}");
+                    if (options.HasFlag(CleanupOptions.ShaderCaches))
+                        summaryParts.Add($"Shaders GPU: {shaderFilesDeleted}");
                 }
 
-                TxtBusyStatus.Text = "Liberando memoria RAM…";
-                ShowChangeCard("MANTENIMIENTO EN CURSO", "Liberando memoria RAM…",
-                    "Se mide la RAM justo antes y después de ajustar los procesos.");
-                var trim = await Task.Run(OptimizerEngine.MeasureMemoryTrim);
-                int totalDeleted = filesDeleted + systemFilesDeleted;
-                measurement = DescribeMemoryTrim(trim);
-                string elevatedSummary = elevatedCompleted
-                    ? $"Archivos eliminados: {totalDeleted} (usuario/caché GPU: {filesDeleted}, Windows\\Temp: {systemFilesDeleted}). Windows confirmó el vaciado de DNS."
-                    : $"Archivos de usuario eliminados: {filesDeleted} (se omitió Windows\\Temp y DNS).";
-                string fullCleanup = $"{elevatedSummary} {DescribeMemoryTrimProcesses(trim)}";
-                measurementDetail = fullCleanup;
-                ShowChangeCard("RAM TRAS LA LIMPIEZA", measurement, fullCleanup);
-                RefreshTopProcesses();
-                TxtQuickCleanupHint.Text = $"Último ajuste: {measurement.Replace(Environment.NewLine, " · ")} · {totalDeleted} archivos eliminados.";
+                if (options.HasFlag(CleanupOptions.WindowsTemp))
+                {
+                    var diskOptions = CleanupOptions.WindowsTemp | (options.HasFlag(CleanupOptions.DnsCache) ? CleanupOptions.DnsCache : CleanupOptions.None);
+                    TxtBusyStatus.Text = options.HasFlag(CleanupOptions.DnsCache)
+                        ? "Limpiando Windows\\Temp y DNS…"
+                        : "Limpiando Windows\\Temp…";
+                    ShowChangeCard("MANTENIMIENTO EN CURSO", TxtBusyStatus.Text,
+                        "Autoriza el permiso de administrador si deseas limpiar Windows\\Temp.");
+                    try
+                    {
+                        var diskResult = await RunSystemRequestAsync(new(SystemAction.DiskMaintenance, Cleanup: diskOptions),
+                            options.HasFlag(CleanupOptions.DnsCache)
+                                ? "Limpiar Windows\\Temp y vaciar la caché DNS."
+                                : "Limpiar Windows\\Temp.");
+                        systemFilesDeleted = int.TryParse(diskResult.Notice, System.Globalization.NumberStyles.Integer,
+                            System.Globalization.CultureInfo.InvariantCulture, out int sysDeleted) ? sysDeleted : 0;
+                        summaryParts.Add($"Windows\\Temp: {systemFilesDeleted}");
+                        if (options.HasFlag(CleanupOptions.DnsCache))
+                        {
+                            dnsFlushed = true;
+                            summaryParts.Add("DNS vaciado");
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        summaryParts.Add("Windows\\Temp omitido");
+                        Log("Se omitió Windows\\Temp al cancelar el permiso de administrador.");
+                        if (options.HasFlag(CleanupOptions.DnsCache))
+                        {
+                            await OptimizerEngine.FlushDnsCacheAsync();
+                            dnsFlushed = true;
+                            summaryParts.Add("DNS vaciado");
+                        }
+                    }
+                }
+                else if (options.HasFlag(CleanupOptions.DnsCache))
+                {
+                    TxtBusyStatus.Text = "Vaciando caché DNS…";
+                    await OptimizerEngine.FlushDnsCacheAsync();
+                    dnsFlushed = true;
+                    summaryParts.Add("DNS vaciado");
+                }
+
+                if (options.HasFlag(CleanupOptions.RecycleBin))
+                {
+                    TxtBusyStatus.Text = "Vaciando Papelera de reciclaje…";
+                    recycleEmptied = await OptimizerEngine.EmptyRecycleBinAsync();
+                    summaryParts.Add(recycleEmptied ? "Papelera vaciada" : "Papelera ya vacía");
+                }
+
+                int totalDeleted = userTempDeleted + shaderFilesDeleted + systemFilesDeleted;
+                string shaderNote = options.HasFlag(CleanupOptions.ShaderCaches)
+                    ? "Cachés de shaders incluidas."
+                    : "Cachés de shaders intactas.";
+
+                if (options.HasFlag(CleanupOptions.TrimRam))
+                {
+                    TxtBusyStatus.Text = "Liberando memoria RAM…";
+                    ShowChangeCard("MANTENIMIENTO EN CURSO", "Liberando memoria RAM…",
+                        "Se mide la RAM justo antes y después de ajustar los procesos.");
+                    var trim = await Task.Run(OptimizerEngine.MeasureMemoryTrim);
+                    measurement = DescribeMemoryTrim(trim);
+                    measurementDetail = $"{string.Join(" · ", summaryParts)}. {shaderNote} {DescribeMemoryTrimProcesses(trim)}";
+                    ShowChangeCard("LIMPIEZA Y RAM COMPLETADAS", measurement, measurementDetail);
+                    RefreshTopProcesses();
+                    TxtQuickCleanupHint.Text = $"Última limpieza: {totalDeleted} archivo(s) · {measurement.Replace(Environment.NewLine, " · ")}";
+                }
+                else
+                {
+                    measurement = $"{totalDeleted} archivo(s) eliminado(s)";
+                    if (dnsFlushed && totalDeleted == 0) measurement = "Caché DNS vaciada";
+                    if (recycleEmptied && totalDeleted == 0 && !dnsFlushed) measurement = "Papelera vaciada";
+                    measurementDetail = $"{string.Join(" · ", summaryParts)}. {shaderNote}";
+                    ShowChangeCard("LIMPIEZA COMPLETADA", measurement, measurementDetail);
+                    TxtQuickCleanupHint.Text = $"Última limpieza: {string.Join(" · ", summaryParts)} ({shaderNote.TrimEnd('.')})";
+                }
+
                 TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
-                RecordAction("Mantenimiento", fullCleanup, "Pestaña 0: Opciones de Energía y Equivalencias", 0,
+                RecordAction("Limpieza selectiva", measurementDetail, "Pestaña 0: Inicio y energía", 0,
                     "RowMaintenance", measurement);
-                Log($"Mantenimiento completado. {fullCleanup} {measurement}");
+                Log($"Mantenimiento completado. {measurementDetail}");
             }
             catch (Exception ex)
             {
@@ -1665,7 +1734,7 @@ namespace WinPulseOptimizer
                 else
                     ShowChangeCard("MANTENIMIENTO", "Mantenimiento incompleto", "Consulta el detalle en Historial.");
                 RecordAction("MANTENIMIENTO INCOMPLETO", ex.Message,
-                    "Pestaña 0: Opciones de Energía y Equivalencias", 0, "RowMaintenance",
+                    "Pestaña 0: Inicio y energía", 0, "RowMaintenance",
                     measurement ?? "Falló una parte del mantenimiento.");
                 Log($"Mantenimiento incompleto: {ex.Message}");
             }
@@ -1801,16 +1870,19 @@ namespace WinPulseOptimizer
             }
         }
 
-        private Task<SystemResult> RunSystemRequestAsync(SystemRequest request, string reason)
+        private async Task<SystemResult> RunSystemRequestAsync(SystemRequest request, string reason)
         {
-            if (request.RequiresAdministrator && !WindowsElevation.IsAdministrator)
+            bool needsAdmin = await Task.Run(() => request.RequiresAdministrator);
+            if (needsAdmin && !WindowsElevation.IsAdministrator)
             {
                 if (request.Action is SystemAction.Profile or SystemAction.FactoryProfile)
                     reason = "Aplicar los ajustes de energía, juegos, servicios y red de este perfil.";
+                else if (request.Action == SystemAction.AutoStart)
+                    reason = "Retirar la tarea de inicio antigua de WinPulse.";
                 ShowChangeCard("PERMISO DE ADMINISTRADOR", "Windows pedirá autorización", reason);
                 Log($"Windows pedirá autorización de administrador. {reason}");
             }
-            return WindowsElevation.RunAsync(request);
+            return await WindowsElevation.RunAsync(request);
         }
 
         private async Task RecordVerifiedComparisonAsync(string title, string explanation, string section,
