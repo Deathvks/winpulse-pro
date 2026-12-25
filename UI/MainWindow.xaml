@@ -696,6 +696,114 @@
                             </StackPanel>
                         </Border>
 
+                        <Border x:Name="CardCoreIsolation" Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtCoreIsolationBadge" DockPanel.Dock="Right" Text="{DynamicResource Str_Querying}"
+                                               FontFamily="{DynamicResource MonoFont}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_CoreIsoKicker}" Style="{StaticResource SectionKicker}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Str_CoreIsoTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtCoreIsolationSummary" Text="{DynamicResource Str_Querying}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="TxtCoreIsolationAdvice" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Str_CoreIsoOpenWinSec}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnOpenCoreIsolation_Click" Margin="0,2,8,2"/>
+                                    <Button x:Name="BtnRefreshCoreIsolation" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnRefreshCoreIsolation_Click" Margin="0,2,0,2"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CardDisplayRefresh" Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtDisplayRefreshBadge" DockPanel.Dock="Right" Text="{DynamicResource Str_Querying}"
+                                               FontFamily="{DynamicResource MonoFont}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_DisplayHzKicker}" Style="{StaticResource SectionKicker}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Str_DisplayHzTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtDisplayRefreshSummary" Text="{DynamicResource Str_Querying}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="TxtDisplayRefreshAdvice" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Str_DisplayHzOpenSettings}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnOpenDisplaySettings_Click" Margin="0,2,8,2"/>
+                                    <Button x:Name="BtnRefreshDisplayHz" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnRefreshDisplayHz_Click" Margin="0,2,0,2"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CardGamingOverlay" Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtGamingOverlayBadge" DockPanel.Dock="Right" Text="{DynamicResource Str_Querying}"
+                                               FontFamily="{DynamicResource MonoFont}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_OverlayKicker}" Style="{StaticResource SectionKicker}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Str_OverlayTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtGamingOverlaySummary" Text="{DynamicResource Str_Querying}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="TxtGamingOverlayAdvice" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Str_OverlayOpenGameBar}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnOpenGameBarSettings_Click" Margin="0,2,8,2"/>
+                                    <Button Content="{DynamicResource Str_OverlayOpenNotifications}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnOpenNotificationSettings_Click" Margin="0,2,8,2"/>
+                                    <Button x:Name="BtnRefreshGamingOverlay" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnRefreshGamingOverlay_Click" Margin="0,2,0,2"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CardHardwareTuning" Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtHardwareTuningBadge" DockPanel.Dock="Right" Text="{DynamicResource Str_Querying}"
+                                               FontFamily="{DynamicResource MonoFont}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_HwTuneKicker}" Style="{StaticResource SectionKicker}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Str_HwTuneTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtHardwareTuningSummary" Text="{DynamicResource Str_Querying}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="TxtHardwareTuningAdvice" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <Button x:Name="BtnRefreshHardwareTuning" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}"
+                                        HorizontalAlignment="Left" Click="BtnRefreshHardwareTuning_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CardSystemHealth" Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtSystemHealthBadge" DockPanel.Dock="Right" Text="{DynamicResource Str_Querying}"
+                                               FontFamily="{DynamicResource MonoFont}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_SysHealthKicker}" Style="{StaticResource SectionKicker}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Str_SysHealthTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtSystemHealthSummary" Text="{DynamicResource Str_Querying}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="TxtSystemHealthAdvice" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Str_SysHealthOpenStorage}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnOpenStorageSettings_Click" Margin="0,2,8,2"/>
+                                    <Button x:Name="BtnRefreshSystemHealth" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}"
+                                            Click="BtnRefreshSystemHealth_Click" Margin="0,2,0,2"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
                         <Border x:Name="CardDedicatedGpuGames" Style="{StaticResource SectionCard}" Margin="0">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource Str_DgpuKicker}" Style="{StaticResource SectionKicker}"/>

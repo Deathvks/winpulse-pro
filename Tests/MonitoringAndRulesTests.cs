@@ -174,6 +174,157 @@ public class MonitoringAndRulesTests
     }
 
     [Fact]
+    public void CoreIsolationMonitor_EvaluatesVbsAndMemoryIntegrityStatesAccurately()
+    {
+        var bothRunning = CoreIsolationMonitor.Evaluate(wmiVbsStatus: 2, wmiRunningServices: [1, 2], regVbsEnabled: 1, regHvciEnabled: 1);
+        Assert.Equal(IsolationFeatureState.Running, bothRunning.Vbs);
+        Assert.Equal(IsolationFeatureState.Running, bothRunning.MemoryIntegrity);
+        Assert.True(bothRunning.HasPerformanceImpact);
+        Assert.False(bothRunning.PendingReboot);
+
+        var vbsOnly = CoreIsolationMonitor.Evaluate(wmiVbsStatus: 2, wmiRunningServices: [1], regVbsEnabled: 1, regHvciEnabled: 0);
+        Assert.Equal(IsolationFeatureState.Running, vbsOnly.Vbs);
+        Assert.Equal(IsolationFeatureState.Off, vbsOnly.MemoryIntegrity);
+        Assert.True(vbsOnly.HasPerformanceImpact);
+
+        var pendingReboot = CoreIsolationMonitor.Evaluate(wmiVbsStatus: 0, wmiRunningServices: [], regVbsEnabled: 1, regHvciEnabled: 1);
+        Assert.Equal(IsolationFeatureState.EnabledPendingReboot, pendingReboot.Vbs);
+        Assert.Equal(IsolationFeatureState.EnabledPendingReboot, pendingReboot.MemoryIntegrity);
+        Assert.False(pendingReboot.HasPerformanceImpact);
+        Assert.True(pendingReboot.PendingReboot);
+
+        var off = CoreIsolationMonitor.Evaluate(wmiVbsStatus: 0, wmiRunningServices: [], regVbsEnabled: 0, regHvciEnabled: 0);
+        Assert.Equal(IsolationFeatureState.Off, off.Vbs);
+        Assert.Equal(IsolationFeatureState.Off, off.MemoryIntegrity);
+        Assert.False(off.HasPerformanceImpact);
+        Assert.False(off.PendingReboot);
+
+        var unknown = CoreIsolationMonitor.Evaluate(wmiVbsStatus: null, wmiRunningServices: null, regVbsEnabled: null, regHvciEnabled: null);
+        Assert.Equal(IsolationFeatureState.Unknown, unknown.Vbs);
+        Assert.Equal(IsolationFeatureState.Unknown, unknown.MemoryIntegrity);
+        Assert.False(unknown.HasPerformanceImpact);
+    }
+
+    [Fact]
+    public void DisplayRefreshMonitor_DetectsBelowMaxRefreshRateWithoutFalsePositives()
+    {
+        var lowHz = DisplayRefreshMonitor.Evaluate("Monitor Gaming", 1920, 1080, 60, [60, 120, 144, 165], isPrimary: true);
+        Assert.Equal(165, lowHz.MaxHz);
+        Assert.True(lowHz.IsBelowMax);
+
+        var ntscNear60 = DisplayRefreshMonitor.Evaluate("TV", 3840, 2160, 59, [59, 60]);
+        Assert.Equal(60, ntscNear60.MaxHz);
+        Assert.False(ntscNear60.IsBelowMax);
+
+        var maxHz = DisplayRefreshMonitor.Evaluate("Panel 144Hz", 2560, 1440, 144, [60, 120, 144]);
+        Assert.Equal(144, maxHz.MaxHz);
+        Assert.False(maxHz.IsBelowMax);
+
+        var emptyModes = DisplayRefreshMonitor.Evaluate("Desconocido", 1920, 1080, 60, []);
+        Assert.Equal(60, emptyModes.MaxHz);
+        Assert.False(emptyModes.IsBelowMax);
+    }
+
+    [Fact]
+    public void GamingOverlayMonitor_EvaluatesOverlayAndNotificationStatesAccurately()
+    {
+        var optimal = GamingOverlayMonitor.Evaluate(
+            regUseNexusForGameBar: 0, regShowStartupPanel: 0,
+            regToastEnabled: 0, regGlobalToastsEnabled: 1, qunsState: 5);
+        Assert.Equal(OverlayFeatureState.Disabled, optimal.GameBarOverlay);
+        Assert.Equal(NotificationState.Suppressed, optimal.Notifications);
+        Assert.False(optimal.HasPopupRisk);
+        Assert.False(optimal.HasOverlayOverhead);
+
+        var risky = GamingOverlayMonitor.Evaluate(
+            regUseNexusForGameBar: 1, regShowStartupPanel: 1,
+            regToastEnabled: 1, regGlobalToastsEnabled: 1, qunsState: 5);
+        Assert.Equal(OverlayFeatureState.Enabled, risky.GameBarOverlay);
+        Assert.Equal(NotificationState.Allowed, risky.Notifications);
+        Assert.True(risky.HasPopupRisk);
+        Assert.True(risky.HasOverlayOverhead);
+
+        var dndQuiet = GamingOverlayMonitor.Evaluate(
+            regUseNexusForGameBar: 0, regShowStartupPanel: 0,
+            regToastEnabled: 1, regGlobalToastsEnabled: 1, qunsState: 6); // QUNS_QUIET_TIME
+        Assert.Equal(NotificationState.Suppressed, dndQuiet.Notifications);
+        Assert.False(dndQuiet.HasPopupRisk);
+
+        var unknown = GamingOverlayMonitor.Evaluate(null, null, null, null, null);
+        Assert.Equal(OverlayFeatureState.Unknown, unknown.GameBarOverlay);
+        Assert.Equal(NotificationState.Unknown, unknown.Notifications);
+    }
+
+    [Fact]
+    public void HardwareTuningMonitor_EvaluatesRamProfilesAndRebarSizesAccurately()
+    {
+        ulong sixteenGb = 16UL * 1_073_741_824;
+
+        var ddr4Default = HardwareTuningMonitor.EvaluateRam([
+            new RamModuleReading(sixteenGb, 26, 3200, 2133),
+            new RamModuleReading(sixteenGb, 26, 3200, 2133)
+        ]);
+        Assert.Equal("DDR4", ddr4Default.Generation);
+        Assert.Equal(32.0, ddr4Default.TotalGb);
+        Assert.Equal(2133, ddr4Default.ActualSpeedMt);
+        Assert.True(ddr4Default.PossibleDefaultProfile);
+
+        var ddr4Xmp = HardwareTuningMonitor.EvaluateRam([
+            new RamModuleReading(sixteenGb, 26, 3200, 3200),
+            new RamModuleReading(sixteenGb, 26, 3200, 3200)
+        ]);
+        Assert.False(ddr4Xmp.PossibleDefaultProfile);
+
+        var ddr5Default = HardwareTuningMonitor.EvaluateRam([
+            new RamModuleReading(sixteenGb, 34, 4800, 4800)
+        ]);
+        Assert.Equal("DDR5", ddr5Default.Generation);
+        Assert.True(ddr5Default.PossibleDefaultProfile);
+
+        var ddr5Expo = HardwareTuningMonitor.EvaluateRam([
+            new RamModuleReading(sixteenGb, 34, 6000, 6000)
+        ]);
+        Assert.False(ddr5Expo.PossibleDefaultProfile);
+
+        var emptyRam = HardwareTuningMonitor.EvaluateRam([]);
+        Assert.Equal(0, emptyRam.ModuleCount);
+        Assert.False(emptyRam.PossibleDefaultProfile);
+
+        Assert.Equal(RebarState.Enabled, HardwareTuningMonitor.EvaluateRebarFromBarSize(8UL * 1_073_741_824, hasDiscreteGpu: true));
+        Assert.Equal(RebarState.Disabled, HardwareTuningMonitor.EvaluateRebarFromBarSize(256UL * 1_048_576, hasDiscreteGpu: true));
+        Assert.Equal(RebarState.Unknown, HardwareTuningMonitor.EvaluateRebarFromBarSize(256UL * 1_048_576, hasDiscreteGpu: false));
+        Assert.Equal(RebarState.Unknown, HardwareTuningMonitor.EvaluateRebarFromBarSize(null, hasDiscreteGpu: true));
+    }
+
+    [Fact]
+    public void SystemHealthMonitor_EvaluatesLowDiskAndHighGpuTempThresholds()
+    {
+        const long gb = 1_073_741_824L;
+        var healthy = SystemHealthMonitor.Evaluate([
+            new DriveSpaceReading(@"C:\", 500 * gb, 150 * gb, IsSystemDrive: true),
+            new DriveSpaceReading(@"D:\", 1000 * gb, 400 * gb, IsSystemDrive: false)
+        ], gpuTempC: 68);
+        Assert.False(healthy.HasWarning);
+        Assert.False(healthy.HasLowDisk);
+        Assert.Equal(GpuThermalState.Normal, healthy.ThermalState);
+
+        var lowDiskAndHot = SystemHealthMonitor.Evaluate([
+            new DriveSpaceReading(@"C:\", 500 * gb, 35 * gb, IsSystemDrive: true), // 7% free
+            new DriveSpaceReading(@"D:\", 2000 * gb, 18 * gb, IsSystemDrive: false) // < 20 GB
+        ], gpuTempC: 85);
+        Assert.True(lowDiskAndHot.HasWarning);
+        Assert.True(lowDiskAndHot.HasLowDisk);
+        Assert.True(lowDiskAndHot.HasHighGpuTemp);
+        Assert.All(lowDiskAndHot.Drives, d => Assert.True(d.IsLowSpace));
+
+        var noGpuTemp = SystemHealthMonitor.Evaluate([
+            new DriveSpaceReading(@"C:\", 500 * gb, 200 * gb, IsSystemDrive: true)
+        ], gpuTempC: null);
+        Assert.Equal(GpuThermalState.Unknown, noGpuTemp.ThermalState);
+        Assert.False(noGpuTemp.HasWarning);
+    }
+
+    [Fact]
     public void UiFormatters_RenderMemoryTrimAndProcessDeltaAccurately()
     {
         var result = new MemoryTrimResult(40, 12, 8UL * 1_073_741_824, 7UL * 1_073_741_824);

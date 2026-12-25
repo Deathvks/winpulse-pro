@@ -135,6 +135,11 @@ namespace WinPulseOptimizer
                 LoadAdaptiveMemorySettings(saved);
                 LoadGlobalHotkeysSettings(saved);
                 LoadBenchmarks(saved);
+                _ = RefreshCoreIsolationAsync();
+                _ = RefreshDisplayRefreshAsync();
+                _ = RefreshGamingOverlayAsync();
+                _ = RefreshHardwareTuningAsync();
+                _ = RefreshSystemHealthAsync();
                 HistoryManager.EnsureInitialBaseline(saved, startup.State, startup.Power, startup.Snapshot);
                 if (saved.Baseline is { } baseline) RenderInitialBaseline(baseline);
                 ShowHistory(saved.Entries);
@@ -502,6 +507,11 @@ namespace WinPulseOptimizer
             RenderUpdateButton(typeof(MainWindow).Assembly.GetName().Version!);
             RefreshHotkeysLocalization();
             UpdatePresentMonStatusUi(_presentMonPath);
+            RenderCoreIsolationStatus();
+            RenderDisplayRefreshStatus();
+            RenderGamingOverlayStatus();
+            RenderHardwareTuningStatus();
+            RenderSystemHealthStatus();
 
             var store = HistoryManager.Load();
             store.LanguageMode = LocalizationManager.SerializeMode(mode);
