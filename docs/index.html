@@ -347,7 +347,8 @@
     .tile p{font-size:15px}
     .art{height:120px;width:100%;margin-bottom:18px;display:block;opacity:.88;transition:opacity .25s,transform .25s}
     .tile:hover .art{opacity:1;transform:translateY(-2px)}
-    .defer-section{content-visibility:auto;contain-intrinsic-size:auto 760px}
+    .defer-section{contain:layout style}
+    #privacy{scroll-margin-top:84px;opacity:1;transform:none}
 
     /* Mockup Gallery */
     .mockup-grid{
@@ -363,7 +364,7 @@
       border-color:#c5ff41;transform:translateY(-4px);
       box-shadow:0 20px 48px #00000080, 0 0 28px #c5ff4118;
     }
-    .mockup-card img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+    .mockup-card img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
     .mockup-meta{
       padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
       border-top:1px solid #26282d;font:12px 'Geist Mono',monospace;color:#aeb0b4;
@@ -433,6 +434,7 @@
       header{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 5%;backdrop-filter:none;background:#101114fa}
       nav{width:100%;gap:10px 14px;overflow:visible;flex-wrap:wrap}
       section{padding:68px 0;scroll-margin-top:115px}
+      #privacy{scroll-margin-top:125px}
       .hero{padding-top:148px}
       .tour-wrapper{height:auto}
       .tour-sticky{position:relative;height:auto;padding:64px 0}
@@ -722,27 +724,27 @@
 
       <div class="mockup-grid" id="mockupGrid">
         <div class="mockup-card" data-idx="1">
-          <img src="assets/es/mockup-01.jpg" alt="Inicio y Energía" loading="lazy" />
+          <img src="assets/es/mockup-01.jpg" width="1280" height="720" alt="Inicio y Energía" />
           <div class="mockup-meta"><span data-i18n="mk1">Inicio y Energía</span><span>01</span></div>
         </div>
         <div class="mockup-card" data-idx="2">
-          <img src="assets/es/mockup-02.jpg" alt="FPS, GPU y CPU" loading="lazy" />
+          <img src="assets/es/mockup-02.jpg" width="1280" height="720" alt="FPS, GPU y CPU" />
           <div class="mockup-meta"><span data-i18n="mk2">FPS, GPU y CPU</span><span>02</span></div>
         </div>
         <div class="mockup-card" data-idx="3">
-          <img src="assets/es/mockup-03.jpg" alt="Procesos y RAM" loading="lazy" />
+          <img src="assets/es/mockup-03.jpg" width="1280" height="720" alt="Procesos y RAM" />
           <div class="mockup-meta"><span data-i18n="mk3">Procesos y RAM</span><span>03</span></div>
         </div>
         <div class="mockup-card" data-idx="4">
-          <img src="assets/es/mockup-04.jpg" alt="Pruebas A/B" loading="lazy" />
+          <img src="assets/es/mockup-04.jpg" width="1280" height="720" alt="Pruebas A/B" />
           <div class="mockup-meta"><span data-i18n="mk4">Pruebas A/B</span><span>04</span></div>
         </div>
         <div class="mockup-card" data-idx="5">
-          <img src="assets/es/mockup-05.jpg" alt="Red y Ratón" loading="lazy" />
+          <img src="assets/es/mockup-05.jpg" width="1280" height="720" alt="Red y Ratón" />
           <div class="mockup-meta"><span data-i18n="mk5">Red y Ratón</span><span>05</span></div>
         </div>
         <div class="mockup-card" data-idx="6">
-          <img src="assets/es/mockup-06.jpg" alt="Historial y Restauración" loading="lazy" />
+          <img src="assets/es/mockup-06.jpg" width="1280" height="720" alt="Historial y Restauración" />
           <div class="mockup-meta"><span data-i18n="mk6">Historial y Restauración</span><span>06</span></div>
         </div>
       </div>
@@ -1036,14 +1038,28 @@
       measureLayout();
       updateScrollAnimations();
     }, { passive: true });
+    function jumpToInitialHash() {
+      if (!location.hash) return;
+      const target = document.querySelector(location.hash);
+      if (!target) return;
+      target.classList.add("visible");
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+
     window.addEventListener("load", () => {
       measureLayout();
       updateScrollAnimations();
+      jumpToInitialHash();
+    }, { passive: true });
+    window.addEventListener("hashchange", () => {
+      measureLayout();
+      jumpToInitialHash();
     }, { passive: true });
 
     if (!navigator.language.toLowerCase().startsWith("es")) setLang("en");
     measureLayout();
     updateScrollAnimations();
+    jumpToInitialHash();
   </script>
 </body>
 </html>
