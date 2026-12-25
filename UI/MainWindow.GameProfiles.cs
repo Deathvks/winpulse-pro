@@ -14,7 +14,7 @@ namespace WinPulseOptimizer
     {
         private GameProfile[] _gameProfiles = [];
         private bool _profileTransferInProgress;
-        private const string ProfileFileFilter = "Copia de perfiles de WinPulse (*.json)|*.json";
+        private const string ProfileFileFilter = "Copia de perfiles de KYBRN (*.json)|*.json";
 
         private void LoadGameProfiles(List<GameProfile>? profiles, Guid? selectedId = null)
         {
@@ -102,7 +102,7 @@ namespace WinPulseOptimizer
             }
             _lastDgpuAppliedKey = null;
             TxtDgpuGamesStatus.Text = store.AutoForceDedicatedGpu
-                ? "Activado: WinPulse asignará dGPU al detectar un juego."
+                ? "Activado: KYBRN asignará dGPU al detectar un juego."
                 : "Desactivado: solo se aplicará a los .exe añadidos o con perfil dGPU.";
         }
 

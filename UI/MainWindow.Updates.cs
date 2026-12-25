@@ -81,7 +81,7 @@ public partial class MainWindow
             {
                 Version storeVersion = typeof(MainWindow).Assembly.GetName().Version!;
                 System.Windows.MessageBox.Show(this,
-                    $"Esta edición de WinPulse Pro (v{storeVersion.ToString(3)}) se actualiza automáticamente desde Microsoft Store.\n\nPara buscar actualizaciones ahora, abre Microsoft Store → Biblioteca.",
+                    $"Esta edición de KYBRN (v{storeVersion.ToString(3)}) se actualiza automáticamente desde Microsoft Store.\n\nPara buscar actualizaciones ahora, abre Microsoft Store → Biblioteca.",
                     "Microsoft Store", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             return;
@@ -144,7 +144,7 @@ public partial class MainWindow
                 _availableUpdate = available;
                 RenderUpdateButton(current, verifiedAt);
                 if (firstTime)
-                    Log($"Nueva versión disponible: WinPulse Pro {available.Version.ToString(3)}.");
+                    Log($"Nueva versión disponible: KYBRN {available.Version.ToString(3)}.");
                 if (manual || CanCheckForUpdate)
                     OfferUpdate(available);
                 else
@@ -159,7 +159,7 @@ public partial class MainWindow
                 {
                     Log($"Comprobación de actualizaciones: ya tienes la última versión (v{current.ToString(3)}).");
                     System.Windows.MessageBox.Show(this,
-                        $"Ya tienes la última versión publicada de WinPulse Pro (v{current.ToString(3)}).",
+                        $"Ya tienes la última versión publicada de KYBRN (v{current.ToString(3)}).",
                         "Sin actualizaciones pendientes", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }

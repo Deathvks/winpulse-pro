@@ -88,7 +88,7 @@ public partial class App : Application
                     {
                         if (alreadyInstalled && needsUpdate &&
                             await InstanceCoordinator.SendAsync(InstanceRequest.PrepareUpgrade) == InstanceReply.Busy)
-                            throw new IOException("Espera a que termine la operación actual de WinPulse antes de actualizar.");
+                            throw new IOException("Espera a que termine la operación actual de KYBRN antes de actualizar.");
                         using var identity = WindowsIdentity.GetCurrent();
                         string sid = identity.User?.Value ?? throw new IOException("No se pudo identificar la cuenta de Windows.");
                         status = await Task.Run(async () =>
@@ -119,7 +119,7 @@ public partial class App : Application
                         _instance = InstanceCoordinator.TryAcquire();
                     if (_instance == null)
                     {
-                        Report("WinPulse ya está abierto. Si no ves el icono junto al reloj, revisa la flecha (^) de iconos ocultos.",
+                        Report("KYBRN ya está abierto. Si no ves el icono junto al reloj, revisa la flecha (^) de iconos ocultos.",
                             silent: false, MessageBoxImage.Information);
                     }
                 }
@@ -152,16 +152,16 @@ public partial class App : Application
     private static async Task<int> UninstallAsync(string source)
     {
         if (!WinPulseInstallation.IsRegisteredUninstaller(source))
-            throw new IOException("Abre Aplicaciones instaladas y elige Desinstalar en WinPulse Pro.");
+            throw new IOException("Abre Aplicaciones instaladas y elige Desinstalar en KYBRN.");
         if (MessageBox.Show(
-                "Se quitarán WinPulse Pro, su acceso de Inicio y su tarea de inicio con Windows. Se conservarán los perfiles, el historial y los ajustes aplicados.\n\nSi quieres recuperar la configuración anterior de Windows, hazlo primero desde Historial en WinPulse.",
-                "Desinstalar WinPulse Pro", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel)
+                "Se quitarán KYBRN, su acceso de Inicio y su tarea de inicio con Windows. Se conservarán los perfiles, el historial y los ajustes aplicados.\n\nSi quieres recuperar la configuración anterior de Windows, hazlo primero desde Historial en WinPulse.",
+                "Desinstalar KYBRN", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel)
             != MessageBoxResult.OK) return 0;
 
         if (WindowsElevation.IsAdministrator)
             return await RemoveInstalledAppAsync(source);
         if (await InstanceCoordinator.SendAsync(InstanceRequest.PrepareUpgrade) == InstanceReply.Busy)
-            throw new IOException("Espera a que termine la operación actual de WinPulse y vuelve a desinstalar.");
+            throw new IOException("Espera a que termine la operación actual de KYBRN y vuelve a desinstalar.");
         using var identity = WindowsIdentity.GetCurrent();
         string sid = identity.User?.Value ?? throw new IOException("No se pudo identificar la cuenta de Windows.");
         return await Task.Run(async () =>
@@ -176,8 +176,8 @@ public partial class App : Application
     {
         bool cleanupScheduled = await Task.Run(() => WinPulseInstallation.Uninstall(source));
         Report(cleanupScheduled
-                ? "WinPulse Pro se quitó. Windows eliminará el desinstalador al reiniciar."
-                : "WinPulse Pro se quitó. Windows no pudo programar la limpieza del desinstalador.",
+                ? "KYBRN se quitó. Windows eliminará el desinstalador al reiniciar."
+                : "KYBRN se quitó. Windows no pudo programar la limpieza del desinstalador.",
             false, cleanupScheduled ? MessageBoxImage.Information : MessageBoxImage.Warning);
         return cleanupScheduled ? 0 : 2;
     }
@@ -196,8 +196,8 @@ public partial class App : Application
     private static bool TryRecoverHungInstance()
     {
         if (MessageBox.Show(
-                "WinPulse ya tiene una instancia en segundo plano que no responde para mostrar su ventana.\n\n¿Quieres reiniciarla ahora para abrir WinPulse?",
-                "WinPulse Pro", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes)
+                "KYBRN ya tiene una instancia en segundo plano que no responde para mostrar su ventana.\n\n¿Quieres reiniciarla ahora para abrir KYBRN?",
+                "KYBRN", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes)
             != MessageBoxResult.Yes)
             return false;
 
@@ -230,7 +230,7 @@ public partial class App : Application
     private static void Report(string message, bool silent, MessageBoxImage icon)
     {
         if (silent) Console.Error.WriteLine(message);
-        else MessageBox.Show(message, "WinPulse Pro", MessageBoxButton.OK, icon);
+        else MessageBox.Show(message, "KYBRN", MessageBoxButton.OK, icon);
     }
 
     private static void InitializeTheme()

@@ -83,7 +83,7 @@
     <sys:String x:Key="Str_AutoSubtitle">Automatically switch profiles when launching games or unplugging power.</sys:String>
     <sys:String x:Key="Str_AutoStatusActive">Watcher active</sys:String>
     <sys:String x:Key="Str_AutoGameTitle">Auto-switch when a game is detected</sys:String>
-    <sys:String x:Key="Str_AutoGameDesc">Detects the profile assigned to the game. WinPulse notifies you when approval is needed to switch or restore the previous profile.</sys:String>
+    <sys:String x:Key="Str_AutoGameDesc">Detects the profile assigned to the game. KYBRN notifies you when approval is needed to switch or restore the previous profile.</sys:String>
     <sys:String x:Key="Str_AutoCloseGameTitle">Auto-close minimized apps when launching a game (Game Booster)</sys:String>
     <sys:String x:Key="Str_AutoCloseGameDesc">When a new game starts, automatically closes minimized apps (+50 MB) while respecting exclusions, audio, launchers and unsaved work. Shader caches are preserved.</sys:String>
     <sys:String x:Key="Str_AutoBatteryTitle">Auto-switch to “Chill” when unplugging the charger</sys:String>
@@ -103,14 +103,14 @@
 
     <sys:String x:Key="Str_StartupKicker">WINPULSE STARTUP</sys:String>
     <sys:String x:Key="Str_StartWithWinTitle">Start minimized in the system tray when Windows starts</sys:String>
-    <sys:String x:Key="Str_StartWithWinDesc">Windows asks for administrator permission when toggling this option. On sign-in, WinPulse launches minimized with standard privileges.</sys:String>
+    <sys:String x:Key="Str_StartWithWinDesc">Windows asks for administrator permission when toggling this option. On sign-in, KYBRN launches minimized with standard privileges.</sys:String>
     <sys:String x:Key="Str_HotkeysTitle">Global keyboard shortcuts (works while minimized)</sys:String>
     <sys:String x:Key="Str_HotkeysDesc">Open “Customize shortcuts” to pick your preferred key combinations and avoid conflicts with other apps.</sys:String>
     <sys:String x:Key="Str_HotkeysCustomize">Customize shortcuts</sys:String>
     <sys:String x:Key="Str_HotkeysCaptureHint">Click a box and press a combination using Ctrl, Alt, Shift, or Win (Esc cancels).</sys:String>
     <sys:String x:Key="Str_HotkeyActionGameStudy">Toggle Gaming / Study</sys:String>
     <sys:String x:Key="Str_HotkeyActionAutoClose">Auto-close background</sys:String>
-    <sys:String x:Key="Str_HotkeyActionToggleWindow">Show or hide WinPulse</sys:String>
+    <sys:String x:Key="Str_HotkeyActionToggleWindow">Show or hide KYBRN</sys:String>
     <sys:String x:Key="Str_HotkeysReset">Reset to defaults</sys:String>
     <sys:String x:Key="Str_HotkeysSaveError">Could not save hotkey settings.</sys:String>
     <sys:String x:Key="Str_HotkeysNeedModifier">Press at least one modifier key (Ctrl, Alt, Shift, or Win) together with another key.</sys:String>
@@ -130,7 +130,7 @@
     <sys:String x:Key="Str_RestorePointTitle">Windows Restore Point</sys:String>
     <sys:String x:Key="Str_RestorePointDesc">Enables System Protection on the Windows drive and verifies that the restore point was created.</sys:String>
     <sys:String x:Key="Str_BtnBackup">Create Restore Point</sys:String>
-    <sys:String x:Key="Str_SettingsBackupTitle">WinPulse settings backup (1-click)</sys:String>
+    <sys:String x:Key="Str_SettingsBackupTitle">KYBRN settings backup (1-click)</sys:String>
     <sys:String x:Key="Str_SettingsBackupDesc">Export or import your preferences, theme, language, global shortcuts, exclusions, and per-game profiles as a JSON file.</sys:String>
     <sys:String x:Key="Str_BtnExportSettings">Export settings…</sys:String>
     <sys:String x:Key="Str_BtnImportSettings">Import settings…</sys:String>
@@ -146,7 +146,7 @@
     <sys:String x:Key="Str_BtnRefreshData">Refresh data</sys:String>
     <sys:String x:Key="Str_BtnApplyPlan">Apply plan</sys:String>
     <sys:String x:Key="Str_ChangePowerPlanTitle">Change Windows power plan</sys:String>
-    <sys:String x:Key="Str_ChangePowerPlanDesc">Manually choose among the power plans available on this PC (when unlocked by policy, each WinPulse profile also picks the best match).</sys:String>
+    <sys:String x:Key="Str_ChangePowerPlanDesc">Manually choose among the power plans available on this PC (when unlocked by policy, each KYBRNfile also picks the best match).</sys:String>
     <sys:String x:Key="Str_PwrDisk">1. Hard disk (Turn off disk after)</sys:String>
     <sys:String x:Key="Str_PwrBg">2. Desktop background</sys:String>
     <sys:String x:Key="Str_PwrSleep">3. Put computer to sleep after</sys:String>
@@ -191,7 +191,7 @@
     <sys:String x:Key="Str_CoreIsoStateOff">Disabled</sys:String>
     <sys:String x:Key="Str_CoreIsoStateUnknown">Unavailable</sys:String>
     <sys:String x:Key="Str_CoreIsoSummaryFormat">VBS: {0}  ·  Memory Integrity (HVCI): {1}</sys:String>
-    <sys:String x:Key="Str_CoreIsoAdviceRunning">Can reduce performance by roughly 5–15% in CPU-bound games. WinPulse never disables this automatically because it lowers Windows security and some anti-cheats or policies may require it. If you want to change it, do so manually in Windows Security.</sys:String>
+    <sys:String x:Key="Str_CoreIsoAdviceRunning">Can reduce performance by roughly 5–15% in CPU-bound games. KYBRN never disables this automatically because it lowers Windows security and some anti-cheats or policies may require it. If you want to change it, do so manually in Windows Security.</sys:String>
     <sys:String x:Key="Str_CoreIsoAdvicePending">VBS or Memory Integrity is enabled in the registry and may take effect after restarting Windows. You can review it in Windows Security.</sys:String>
     <sys:String x:Key="Str_CoreIsoAdviceOff">VBS and Memory Integrity are disabled, so they are not reducing CPU-bound game performance. Keep in mind that leaving them off lowers that layer of Windows protection.</sys:String>
     <sys:String x:Key="Str_CoreIsoAdviceUnknown">Could not fully determine VBS/HVCI status on this PC. You can check it manually in Windows Security.</sys:String>
@@ -251,7 +251,7 @@
     <sys:String x:Key="Str_BgPrioKicker">BACKGROUND &amp; PRIORITY</sys:String>
     <sys:String x:Key="Str_BgPrioSub">Reduce unnecessary load from services, hidden capture, and background apps.</sys:String>
     <sys:String x:Key="Str_SuspendSvcTitle">Pause Heavy Windows Services while gaming</sys:String>
-    <sys:String x:Key="Str_SuspendSvcDesc">Temporarily pauses supported services. When leaving Gaming mode, WinPulse tries to resume every service it paused.</sys:String>
+    <sys:String x:Key="Str_SuspendSvcDesc">Temporarily pauses supported services. When leaving Gaming mode, KYBRN tries to resume every service it paused.</sys:String>
     <sys:String x:Key="Str_FgPrioTitle">Give more power to the foreground window</sys:String>
     <sys:String x:Key="Str_FgPrioDesc">Prioritizes the app on screen over minimized programs.</sys:String>
     <sys:String x:Key="Str_GameDvrTitle">Disable Background Screen Recording (Game DVR)</sys:String>
@@ -265,7 +265,7 @@
     <sys:String x:Key="Str_AdaptiveMemKicker">ADAPTIVE MEMORY OPTIMIZATION</sys:String>
     <sys:String x:Key="Str_AdaptiveMemSub">Frees memory from minimized, idle apps only when RAM runs low.</sys:String>
     <sys:String x:Key="Str_AdaptiveMemCheck">Automatically trim when memory runs low</sys:String>
-    <sys:String x:Key="Str_AdaptiveMemDesc">Works with any profile. If RAM remains low, WinPulse may trim a minimized idle app. The app stays open and may respond slower when restored.</sys:String>
+    <sys:String x:Key="Str_AdaptiveMemDesc">Works with any profile. If RAM remains low, KYBRN may trim a minimized idle app. The app stays open and may respond slower when restored.</sys:String>
     <sys:String x:Key="Str_DiagKicker">LIVE RESOURCE DIAGNOSTICS</sys:String>
     <sys:String x:Key="Str_DiagTitle">What is using resources right now?</sys:String>
     <sys:String x:Key="Str_Measure6s">Measure 6 s</sys:String>
@@ -361,7 +361,7 @@
 
     <!-- Activity log & Tray -->
     <sys:String x:Key="Str_LogTitle">Activity Log</sys:String>
-    <sys:String x:Key="Str_TrayOpen">Open WinPulse Pro</sys:String>
+    <sys:String x:Key="Str_TrayOpen">Open KYBRN</sys:String>
     <sys:String x:Key="Str_TrayGame">Gaming (Max performance)</sys:String>
     <sys:String x:Key="Str_TrayStudy">Study / Work</sys:String>
     <sys:String x:Key="Str_TrayChill">Chill</sys:String>
@@ -381,7 +381,7 @@
     <sys:String x:Key="Str_CleanupUserTempDesc">Safe for games. Removes unused leftover temporary files.</sys:String>
     <sys:String x:Key="Str_CleanupWinTemp">Windows temporary files (Windows\Temp)</sys:String>
     <sys:String x:Key="Str_CleanupAdminTag">  · Requires administrator</sys:String>
-    <sys:String x:Key="Str_CleanupWinTempDesc">If you cancel the UAC prompt, WinPulse still completes the rest of the selected options.</sys:String>
+    <sys:String x:Key="Str_CleanupWinTempDesc">If you cancel the UAC prompt, KYBRN still completes the rest of the selected options.</sys:String>
     <sys:String x:Key="Str_CleanupDns">Flush DNS cache (ipconfig /flushdns)</sys:String>
     <sys:String x:Key="Str_CleanupDnsDesc">Refreshes cached network addresses if a site or server stopped resolving properly.</sys:String>
     <sys:String x:Key="Str_CleanupRecycle">Empty Recycle Bin</sys:String>
@@ -424,11 +424,11 @@
     <sys:String x:Key="Str_InstalledGamesEmpty">No games matched your filter.</sys:String>
 
     <!-- Secondary Windows: PrivacyWindow -->
-    <sys:String x:Key="Str_PrivacyTitle">WinPulse Privacy</sys:String>
+    <sys:String x:Key="Str_PrivacyTitle">KYBRN Privacy</sys:String>
     <sys:String x:Key="Str_PrivacyHeading">Usage statistics</sys:String>
-    <sys:String x:Key="Str_PrivacyBody1">If you accept, WinPulse counts which profiles you try to apply, the result of Windows changes, and how often adaptive memory optimization runs. This helps track feature usage and spot failures.</sys:String>
-    <sys:String x:Key="Str_PrivacyBody2">The summary is stored on this PC. You decide whether to export it and who to share it with. It includes the WinPulse version and aggregate counts. Game names, paths, and detailed history are excluded.</sys:String>
-    <sys:String x:Key="Str_PrivacyBody3">You can keep using WinPulse either way. Counts reset when updating. You can disable collection and delete the local summary anytime under Privacy. Exported copies are managed by you.</sys:String>
+    <sys:String x:Key="Str_PrivacyBody1">If you accept, KYBRN counts which profiles you try to apply, the result of Windows changes, and how often adaptive memory optimization runs. This helps track feature usage and spot failures.</sys:String>
+    <sys:String x:Key="Str_PrivacyBody2">The summary is stored on this PC. You decide whether to export it and who to share it with. It includes the KYBRN version and aggregate counts. Game names, paths, and detailed history are excluded.</sys:String>
+    <sys:String x:Key="Str_PrivacyBody3">You can keep using KYBRN either way. Counts reset when updating. You can disable collection and delete the local summary anytime under Privacy. Exported copies are managed by you.</sys:String>
     <sys:String x:Key="Str_PrivacyPolicy">Privacy policy</sys:String>
     <sys:String x:Key="Str_PrivacyExport">Export summary</sys:String>
     <sys:String x:Key="Str_PrivacyDecline">Decline</sys:String>
@@ -436,7 +436,7 @@
 
     <!-- Secondary Windows: ProfileReportWindow -->
     <sys:String x:Key="Str_ReportTitle">Profile settings</sys:String>
-    <sys:String x:Key="Str_ReportNote">Confirmed shows the value WinPulse read back after completing the operation.</sys:String>
+    <sys:String x:Key="Str_ReportNote">Confirmed shows the value KYBRN read back after completing the operation.</sys:String>
     <sys:String x:Key="Str_ColSetting">Setting</sys:String>
     <sys:String x:Key="Str_ColBefore">Before</sys:String>
     <sys:String x:Key="Str_ColRequested">Requested</sys:String>
@@ -461,8 +461,8 @@
     <sys:String x:Key="Str_InstallAdminNote">Windows will ask for administrator permission to save the files in Program Files.</sys:String>
 
     <!-- Secondary Windows: UpdateAvailableWindow -->
-    <sys:String x:Key="Str_UpdateTitle">New WinPulse Pro version</sys:String>
-    <sys:String x:Key="Str_UpdateBody">You can view the changelog and download the Windows installer on the official WinPulse GitHub page.</sys:String>
+    <sys:String x:Key="Str_UpdateTitle">New KYBRN version</sys:String>
+    <sys:String x:Key="Str_UpdateBody">You can view the changelog and download the Windows installer on the official KYBRN GitHub page.</sys:String>
     <sys:String x:Key="Str_UpdateLater">Later</sys:String>
     <sys:String x:Key="Str_UpdateView">View update</sys:String>
 </ResourceDictionary>

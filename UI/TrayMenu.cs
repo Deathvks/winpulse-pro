@@ -50,7 +50,7 @@ internal sealed class TrayMenu : ContextMenuStrip
         var emphasis = Own(new Font(Font, FontStyle.Bold));
         var small = Own(new Font("Segoe UI", 8.5f));
 
-        _brand = new ToolStripLabel("WinPulse Pro", Own(icon.ToBitmap()))
+        _brand = new ToolStripLabel("KYBRN", Own(icon.ToBitmap()))
         {
             Font = emphasis,
             Padding = new Padding(12, 8, 16, 2),
@@ -64,7 +64,7 @@ internal sealed class TrayMenu : ContextMenuStrip
             Margin = new Padding(4, 0, 4, 4),
             TextAlign = ContentAlignment.MiddleLeft
         };
-        _openItem = Command(LocalizationManager.Get("Str_TrayOpen", "Abrir WinPulse Pro"), "OpenGlyph", open);
+        _openItem = Command(LocalizationManager.Get("Str_TrayOpen", "Abrir KYBRN"), "OpenGlyph", open);
         _openItem.Font = emphasis;
         _gaming = Command(LocalizationManager.Get("Str_TrayGame", "Jugar (Máximo rendimiento)"), "GameGlyph", gaming);
         _study = Command(LocalizationManager.Get("Str_TrayStudy", "Estudiar / Trabajar"), "StudyGlyph", study);
@@ -83,7 +83,7 @@ internal sealed class TrayMenu : ContextMenuStrip
 
     private void OnLanguageApplied()
     {
-        _openItem.Text = LocalizationManager.Get("Str_TrayOpen", "Abrir WinPulse Pro");
+        _openItem.Text = LocalizationManager.Get("Str_TrayOpen", "Abrir KYBRN");
         _gaming.Text = LocalizationManager.Get("Str_TrayGame", "Jugar (Máximo rendimiento)");
         _study.Text = LocalizationManager.Get("Str_TrayStudy", "Estudiar / Trabajar");
         _chill.Text = LocalizationManager.Get("Str_TrayChill", "Estar Chill");

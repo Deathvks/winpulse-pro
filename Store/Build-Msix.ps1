@@ -2,9 +2,9 @@
 param(
     [string] $DotNetExe,
     [string] $SdkBinDir,
-    [string] $PackageName = $(if ($env:WINPULSE_STORE_PACKAGE_NAME) { $env:WINPULSE_STORE_PACKAGE_NAME } else { 'Deathvks.WinPulsePro' }),
-    [string] $Publisher = $(if ($env:WINPULSE_STORE_PUBLISHER) { $env:WINPULSE_STORE_PUBLISHER } else { 'CN=Deathvks' }),
-    [string] $PublisherDisplayName = $(if ($env:WINPULSE_STORE_PUBLISHER_DISPLAY) { $env:WINPULSE_STORE_PUBLISHER_DISPLAY } else { 'Deathvks' }),
+    [string] $PackageName = $(if ($env:WINPULSE_STORE_PACKAGE_NAME) { $env:WINPULSE_STORE_PACKAGE_NAME } else { 'WinPulseProporDeathvks.KYBRN' }),
+    [string] $Publisher = $(if ($env:WINPULSE_STORE_PUBLISHER) { $env:WINPULSE_STORE_PUBLISHER } else { 'CN=DDDF3928-58CC-40BA-A086-41E10BAD0619' }),
+    [string] $PublisherDisplayName = $(if ($env:WINPULSE_STORE_PUBLISHER_DISPLAY) { $env:WINPULSE_STORE_PUBLISHER_DISPLAY } else { "WinPulse Pro $([char]0x2014) por Deathvks" }),
     [string] $CertificatePfx,
     [string] $CertificatePassword,
     [switch] $DevCert,

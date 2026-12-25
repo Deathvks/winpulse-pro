@@ -59,7 +59,7 @@ public partial class MainWindow
             TxtCoreIsolationBadge.Text = LocalizationManager.Get("Str_CoreIsoBadgeWarn", "Posible impacto en FPS");
             TxtCoreIsolationBadge.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
             TxtCoreIsolationAdvice.Text = LocalizationManager.Get("Str_CoreIsoAdviceRunning",
-                "Puede reducir el rendimiento entre un 5 % y un 15 % en juegos exigentes de CPU. WinPulse no lo desactiva automáticamente porque reduce la seguridad de Windows y algunos anti-cheat o políticas pueden exigirlo. Si quieres cambiarlo, hazlo manualmente en Seguridad de Windows.");
+                "Puede reducir el rendimiento entre un 5 % y un 15 % en juegos exigentes de CPU. KYBRN no lo desactiva automáticamente porque reduce la seguridad de Windows y algunos anti-cheat o políticas pueden exigirlo. Si quieres cambiarlo, hazlo manualmente en Seguridad de Windows.");
         }
         else if (status.PendingReboot)
         {

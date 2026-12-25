@@ -249,7 +249,7 @@ public partial class MainWindow
                     ?? GlobalHotkeys.GetDefaultChord(GlobalHotkeyAction.ToggleGameStudy);
                 bool hidden = !IsVisible || WindowState == WindowState.Minimized;
                 if (hidden)
-                    _trayIcon?.ShowBalloonTip(3000, "WinPulse Pro",
+                    _trayIcon?.ShowBalloonTip(3000, "KYBRN",
                         target == "JUGAR"
                             ? LocalizationManager.Get("Str_HotkeyBalloonGame", "Cambiando a Jugar (Máximo)…")
                             : LocalizationManager.Get("Str_HotkeyBalloonStudy", "Cambiando a Estudiar / Trabajar…"),

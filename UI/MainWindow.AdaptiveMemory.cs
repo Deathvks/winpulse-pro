@@ -22,7 +22,7 @@ public partial class MainWindow
         TxtAdaptiveMemoryStatus.Text = store.AdaptiveMemoryAutomatic switch
         {
             true => "Activo · en espera",
-            null when store.AdaptiveMemoryEnabled => "Activa el ajuste para que WinPulse elija las apps automáticamente.",
+            null when store.AdaptiveMemoryEnabled => "Activa el ajuste para que KYBRN elija las apps automáticamente.",
             _ => "Desactivado"
         };
         _previousLowMemoryAt = null;

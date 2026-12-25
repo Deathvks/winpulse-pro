@@ -19,8 +19,8 @@ internal static class BenchmarkReportExporter
         var b = comparison.B;
         var sb = new StringBuilder();
         string title = english
-            ? $"### WinPulse Pro · A/B Benchmark — `{a.Executable}.exe`"
-            : $"### WinPulse Pro · Prueba A/B — `{a.Executable}.exe`";
+            ? $"### KYBRN · A/B Benchmark — `{a.Executable}.exe`"
+            : $"### KYBRN · Prueba A/B — `{a.Executable}.exe`";
         sb.AppendLine(title);
 
         if (!string.IsNullOrWhiteSpace(a.Scenario))
@@ -107,7 +107,7 @@ internal static class BenchmarkReportExporter
             dc.DrawRoundedRectangle(card, new Pen(border, 1.5), new Rect(20, 20, width - 40, height - 40), 14, 14);
 
             // Header bar
-            dc.DrawText(MakeText("WINPULSE PRO  ·  " + (english ? "A/B BENCHMARK REPORT" : "INFORME DE PRUEBA A/B"), mono, 12, accent), new Point(46, 42));
+            dc.DrawText(MakeText("KYBRN  ·  " + (english ? "A/B BENCHMARK REPORT" : "INFORME DE PRUEBA A/B"), mono, 12, accent), new Point(46, 42));
             dc.DrawText(MakeText($"{comparison.A.Executable}.exe", typefaceBold, 28, text), new Point(46, 62));
 
             string sceneLine = string.IsNullOrWhiteSpace(comparison.A.Scenario)
@@ -153,8 +153,8 @@ internal static class BenchmarkReportExporter
             }
 
             string footer = english
-                ? "Generated locally by WinPulse Pro · PresentMon frame times (1% low = slowest 1% average)"
-                : "Generado en local por WinPulse Pro · PresentMon (1 % low = promedio del 1 % más lento)";
+                ? "Generated locally by KYBRN · PresentMon frame times (1% low = slowest 1% average)"
+                : "Generado en local por KYBRN · PresentMon (1 % low = promedio del 1 % más lento)";
             dc.DrawText(MakeText(footer, typeface, 11.5, muted), new Point(46, height - 42));
         }
 

@@ -75,7 +75,7 @@ namespace WinPulseOptimizer
         {
             InitializeComponent();
             var version = typeof(MainWindow).Assembly.GetName().Version;
-            Title = $"WinPulse Pro {version?.ToString(3)}";
+            Title = $"KYBRN {version?.ToString(3)}";
             InitializeUpdateButton(version);
             SourceInitialized += (_, _) =>
             {
@@ -233,7 +233,7 @@ namespace WinPulseOptimizer
             _trayIcon = new WinForms.NotifyIcon
             {
                 Icon = _trayIconImage,
-                Text = "WinPulse Pro — Optimizador activo",
+                Text = "KYBRN — Optimizador activo",
                 Visible = true,
                 ContextMenuStrip = menu
             };
@@ -275,7 +275,7 @@ namespace WinPulseOptimizer
             Hide();
             if (showBalloon)
             {
-                _trayIcon?.ShowBalloonTip(1800, "WinPulse Pro sigue activo", "Haz doble clic en el icono junto al reloj para abrir la ventana.", WinForms.ToolTipIcon.Info);
+                _trayIcon?.ShowBalloonTip(1800, "KYBRN sigue activo", "Haz doble clic en el icono junto al reloj para abrir la ventana.", WinForms.ToolTipIcon.Info);
             }
         }
 
@@ -396,7 +396,7 @@ namespace WinPulseOptimizer
                 }
                 if (journal.AutomationOperationId != null)
                 {
-                    ShowStartupSnapshot(startup.Snapshot, "WinPulse comprobará si el perfil automático debe volver al perfil previo.");
+                    ShowStartupSnapshot(startup.Snapshot, "KYBRN comprobará si el perfil automático debe volver al perfil previo.");
                     return;
                 }
                 if (selectedProfile.StartsWith("GAME:", StringComparison.Ordinal))
@@ -408,7 +408,7 @@ namespace WinPulseOptimizer
                 if (selectedProfile == "") return;
                 if (selectedProfile is "CUSTOM" or "ORIGINAL")
                 {
-                    ShowStartupSnapshot(startup.Snapshot, "WinPulse usa la configuración actual de Windows.");
+                    ShowStartupSnapshot(startup.Snapshot, "KYBRN usa la configuración actual de Windows.");
                     return;
                 }
                 if (!TryParseUsageProfile(selectedProfile, out var profile)) return;
@@ -424,7 +424,7 @@ namespace WinPulseOptimizer
                     if (verification.PendingRestart)
                         status += " Algunos cambios previos surtirán efecto al reiniciar Windows.";
                     ShowStartupSnapshot(startup.Snapshot, status, "PLAN ACTIVO AL ABRIR", "SuccessBrush");
-                    Log($"Al abrir WinPulse: «{displayName}» ya está activo y verificado en Windows.");
+                    Log($"Al abrir KYBRN: «{displayName}» ya está activo y verificado en Windows.");
                     return;
                 }
 
@@ -434,7 +434,7 @@ namespace WinPulseOptimizer
                     string status = $"Faltan ajustes de «{displayName}» ({string.Join(", ", verification.Differences)}). " +
                         $"Pulsa «{GetProfileButtonName(selectedProfile)}» para aplicarlo con permiso de administrador.";
                     ShowStartupSnapshot(startup.Snapshot, status, "ESTADO AL ABRIR · REQUIERE REAPLICAR", "WarningBrush");
-                    Log($"Al abrir WinPulse: «{displayName}» requiere reaplicarse ({string.Join(", ", verification.Differences)}).");
+                    Log($"Al abrir KYBRN: «{displayName}» requiere reaplicarse ({string.Join(", ", verification.Differences)}).");
                     return;
                 }
 
@@ -442,16 +442,16 @@ namespace WinPulseOptimizer
                 switch (selectedProfile)
                 {
                     case "JUGAR":
-                        await ApplyGamingModeAsync("Al abrir WinPulse: Jugar", explanation, skipVerification: true);
+                        await ApplyGamingModeAsync("Al abrir KYBRN: Jugar", explanation, skipVerification: true);
                         break;
                     case "CHILL":
-                        await ApplyChillModeAsync("Al abrir WinPulse: Estar Chill", explanation, skipVerification: true);
+                        await ApplyChillModeAsync("Al abrir KYBRN: Estar Chill", explanation, skipVerification: true);
                         break;
                     case "ESTUDIAR":
-                        await ApplyStudyModeAsync("Al abrir WinPulse: Estudiar / Trabajar", explanation, skipVerification: true);
+                        await ApplyStudyModeAsync("Al abrir KYBRN: Estudiar / Trabajar", explanation, skipVerification: true);
                         break;
                     case "FABRICA":
-                        await ApplyFactoryProfileAsync("Al abrir WinPulse: De fábrica", explanation, skipVerification: true);
+                        await ApplyFactoryProfileAsync("Al abrir KYBRN: De fábrica", explanation, skipVerification: true);
                         break;
                 }
             }
@@ -480,8 +480,8 @@ namespace WinPulseOptimizer
             await ApplySystemChangeAsync(
                 enable ? "Activaste el inicio silencioso con Windows" : "Desactivaste el inicio silencioso con Windows",
                 hasLegacyTask
-                    ? "Se retirará la tarea de inicio antigua de WinPulse para evitar duplicados o bloqueos."
-                    : "WinPulse se iniciará minimizado en esta cuenta de Windows.",
+                    ? "Se retirará la tarea de inicio antigua de KYBRN para evitar duplicados o bloqueos."
+                    : "KYBRN se iniciará minimizado en esta cuenta de Windows.",
                 "Pestaña 0: Automatización inteligente", 0, "", new(SystemAction.AutoStart, Enabled: enable));
         }
 
@@ -524,7 +524,7 @@ namespace WinPulseOptimizer
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
                 Title = LocalizationManager.Get("Str_BtnExportSettings", "Exportar configuración…"),
-                Filter = "WinPulse Backup (*.json)|*.json",
+                Filter = "KYBRN Backup (*.json)|*.json",
                 FileName = $"winpulse-settings-{DateTime.Now:yyyyMMdd}.json"
             };
             if (dialog.ShowDialog(this) != true) return;
@@ -549,7 +549,7 @@ namespace WinPulseOptimizer
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
                 Title = LocalizationManager.Get("Str_BtnImportSettings", "Importar configuración…"),
-                Filter = "WinPulse Backup (*.json)|*.json",
+                Filter = "KYBRN Backup (*.json)|*.json",
                 CheckFileExists = true
             };
             if (dialog.ShowDialog(this) != true) return;
@@ -785,7 +785,7 @@ namespace WinPulseOptimizer
             TxtActiveModeDesc.Text = desc;
             if (_trayIcon != null)
             {
-                string trayText = needsReapply ? $"WinPulse Pro — {title} (sin aplicar)" : $"WinPulse Pro — {title}";
+                string trayText = needsReapply ? $"KYBRN — {title} (sin aplicar)" : $"KYBRN — {title}";
                 _trayIcon.Text = trayText.Length <= 63 ? trayText : trayText[..63];
             }
             bool tagChanged = _activeProfileTag != profileTag;
@@ -1532,7 +1532,7 @@ namespace WinPulseOptimizer
                     ? $"El plan «{displayName}» ya estaba ajustado en Windows; no se realizaron cambios."
                     : $"Activaste «{displayName}». Windows ya tenía todos sus ajustes aplicados.");
                 if (!IsVisible)
-                    _trayIcon?.ShowBalloonTip(2500, "WinPulse Pro", $"El plan «{displayName}» ya está aplicado.", WinForms.ToolTipIcon.Info);
+                    _trayIcon?.ShowBalloonTip(2500, "KYBRN", $"El plan «{displayName}» ya está aplicado.", WinForms.ToolTipIcon.Info);
 
                 SyncSmartGamingOptionsForProfile(profile);
                 await RefreshVerifiedControlsAsync();
@@ -1604,11 +1604,11 @@ namespace WinPulseOptimizer
                 if (targets.Count == 0)
                 {
                     ShowChangeCard("SIN APPS MINIMIZADAS", "No hay apps minimizadas pesadas que cerrar",
-                        "WinPulse solo cierra en 1 clic apps minimizadas (+50 MB) y respeta juegos, audio, drivers y tus exclusiones.");
+                        "KYBRN solo cierra en 1 clic apps minimizadas (+50 MB) y respeta juegos, audio, drivers y tus exclusiones.");
                     TxtQuickCleanupHint.Text = "No hay aplicaciones minimizadas (+50 MB) para cerrar en este momento.";
                     TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
                     if (!IsVisible || WindowState == WindowState.Minimized)
-                        _trayIcon?.ShowBalloonTip(3500, "WinPulse Pro", "No hay apps minimizadas (+50 MB) para cerrar.", WinForms.ToolTipIcon.Info);
+                        _trayIcon?.ShowBalloonTip(3500, "KYBRN", "No hay apps minimizadas (+50 MB) para cerrar.", WinForms.ToolTipIcon.Info);
                     return;
                 }
 
@@ -1622,7 +1622,7 @@ namespace WinPulseOptimizer
                     string summary = DescribeMemoryTrim(
                         new MemoryTrimResult(result.ClosedProcesses, result.RemainingProcesses, result.BeforeBytes, result.AfterBytes))
                         .Replace(Environment.NewLine, " · ");
-                    _trayIcon?.ShowBalloonTip(4000, "WinPulse Pro",
+                    _trayIcon?.ShowBalloonTip(4000, "KYBRN",
                         $"Apps cerradas: {result.ClosedApps}/{targets.Count}. {summary}", WinForms.ToolTipIcon.Info);
                 }
             }
@@ -1656,7 +1656,7 @@ namespace WinPulseOptimizer
             if (candidates.Count == 0)
             {
                 ShowChangeCard("SIN APPS PARA CERRAR", "No hay apps pesadas en 2.º plano que cerrar",
-                    "WinPulse protegió juegos, audio, drivers, sistema y tus exclusiones.");
+                    "KYBRNtegió juegos, audio, drivers, sistema y tus exclusiones.");
                 TxtQuickCleanupHint.Text = "No hay aplicaciones pesadas abiertas para cerrar en este momento.";
                 TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
                 return;
@@ -1726,7 +1726,7 @@ namespace WinPulseOptimizer
             $"Procesos con ajuste confirmado: {result.Adjusted} · Omitidos: {result.Skipped}. Las apps activas recargan su caché al usarlas; cierra las innecesarias para liberar más RAM.";
 
         private async void BtnReset_Click(object sender, RoutedEventArgs e) =>
-            await ApplyFactoryProfileAsync("Aplicaste los valores predefinidos de WinPulse",
+            await ApplyFactoryProfileAsync("Aplicaste los valores predefinidos de KYBRN",
                 "Selecciona los valores predefinidos del botón De fábrica.");
 
         private Task<bool> ApplyFactoryProfileAsync(string title, string explanation, bool skipVerification = false) =>
@@ -2139,7 +2139,7 @@ namespace WinPulseOptimizer
         private async void BtnRestoreOriginal_Click(object sender, RoutedEventArgs e)
         {
             var choice = System.Windows.MessageBox.Show(this,
-                "Se recuperarán los valores guardados antes de que WinPulse cambiara cada ajuste registrado.",
+                "Se recuperarán los valores guardados antes de que KYBRN cambiara cada ajuste registrado.",
                 "Restaurar mi configuración original", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             if (choice == MessageBoxResult.Yes) await RestoreSystemChangeAsync(true);
         }

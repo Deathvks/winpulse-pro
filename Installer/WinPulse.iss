@@ -1,22 +1,22 @@
 [Setup]
 AppId=WinPulsePro
-AppName=WinPulse Pro
+AppName=KYBRN
 AppVersion={#AppVersion}
-AppVerName=WinPulse Pro {#AppVersion}
+AppVerName=KYBRN {#AppVersion}
 AppPublisher=Deathvks
 AppPublisherURL=https://github.com/Deathvks/winpulse-pro
 AppSupportURL=https://github.com/Deathvks/winpulse-pro/issues
 AppUpdatesURL=https://github.com/Deathvks/winpulse-pro/releases/latest
 VersionInfoVersion={#AppVersion}
-VersionInfoProductName=WinPulse Pro
-VersionInfoDescription=Instalador de WinPulse Pro
+VersionInfoProductName=KYBRN
+VersionInfoDescription=Instalador de KYBRN
 DefaultDirName={commonpf64}\WinPulse Pro
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
 CreateAppDir=yes
 Uninstallable=yes
-UninstallDisplayName=WinPulse Pro
+UninstallDisplayName=KYBRN
 UninstallDisplayIcon={app}\WinPulseOptimizer.exe
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64os
@@ -40,13 +40,13 @@ Source: "{#OfflineRuntimeInstaller}"; DestName: "WindowsDesktopRuntime-x64.exe";
 Source: "{#AppDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{commonprograms}\WinPulse Pro"; Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; IconFilename: "{app}\WinPulseOptimizer.exe"
+Name: "{commonprograms}\KYBRN"; Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; IconFilename: "{app}\WinPulseOptimizer.exe"
 
 [UninstallDelete]
 Type: files; Name: "{app}\Uninstall-*.exe"
 
 [Run]
-Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; Description: "Abrir WinPulse Pro"; Flags: postinstall nowait runasoriginaluser skipifsilent
+Filename: "{app}\WinPulseOptimizer.exe"; WorkingDir: "{app}"; Description: "Abrir KYBRN"; Flags: postinstall nowait runasoriginaluser skipifsilent
 
 [Code]
 #ifndef OfflineRuntimeInstaller
@@ -101,11 +101,11 @@ procedure InitializeWizard;
 begin
 #ifdef OfflineRuntimeInstaller
   WizardForm.WelcomeLabel2.Caption :=
-    'Este asistente instalará o actualizará WinPulse Pro. Si Windows necesita .NET 10 Desktop Runtime x64, el asistente instalará la copia oficial de Microsoft incluida en este paquete.';
+    'Este asistente instalará o actualizará KYBRN. Si Windows necesita .NET 10 Desktop Runtime x64, el asistente instalará la copia oficial de Microsoft incluida en este paquete.';
 #else
   WizardForm.WelcomeLabel2.Caption :=
-    'Este asistente instalará o actualizará WinPulse Pro. Si Windows necesita .NET 10 Desktop Runtime x64, el asistente lo descargará desde Microsoft.';
-  RuntimeDownloadPage := CreateDownloadPage('Preparando WinPulse Pro',
+    'Este asistente instalará o actualizará KYBRN. Si Windows necesita .NET 10 Desktop Runtime x64, el asistente lo descargará desde Microsoft.';
+  RuntimeDownloadPage := CreateDownloadPage('Preparando KYBRN',
     'Descargando el runtime oficial de Microsoft…', nil);
   RuntimeDownloadPage.ShowBaseNameInsteadOfUrl := True;
 #endif
@@ -168,7 +168,7 @@ begin
       if (ExitCode = 3010) or (ExitCode = 1641) then
       begin
         NeedsRestart := True;
-        Result := 'Microsoft .NET necesita reiniciar Windows. Guarda tu trabajo y vuelve a abrir el instalador de WinPulse después.';
+        Result := 'Microsoft .NET necesita reiniciar Windows. Guarda tu trabajo y vuelve a abrir el instalador de KYBRN después.';
         exit;
       end;
       if (ExitCode <> 0) and not DesktopRuntimeAvailable then

@@ -140,8 +140,8 @@ namespace WinPulseOptimizer
             BtnApproveAutomation.Visibility = Visibility.Visible;
             if (!IsVisible && _lastAutomationPermissionNotice != action)
             {
-                _trayIcon?.ShowBalloonTip(4000, "WinPulse · Perfil detectado",
-                    $"{action}. Abre WinPulse para autorizar el cambio.", System.Windows.Forms.ToolTipIcon.Info);
+                _trayIcon?.ShowBalloonTip(4000, "KYBRN · Perfil detectado",
+                    $"{action}. Abre KYBRN para autorizar el cambio.", System.Windows.Forms.ToolTipIcon.Info);
                 _lastAutomationPermissionNotice = action;
             }
             return true;
@@ -388,7 +388,7 @@ namespace WinPulseOptimizer
             {
                 Log($"No se pudo recuperar el perfil anterior. {ex.Message}");
                 ShowChangeCard("RESULTADO DEL CAMBIO AUTOMÁTICO", "No se recuperó el perfil anterior",
-                    "WinPulse volverá a intentarlo.");
+                    "KYBRN volverá a intentarlo.");
                 TxtAutoStatus.Text = "No se pudo recuperar el perfil anterior";
                 return false;
             }

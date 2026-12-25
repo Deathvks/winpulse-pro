@@ -1,7 +1,7 @@
 <Window x:Class="WinPulseOptimizer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="WinPulse Pro" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" ShowInTaskbar="True" Height="900" Width="1220" MinHeight="680" MinWidth="860"
+        Title="KYBRN" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" ShowInTaskbar="True" Height="900" Width="1220" MinHeight="680" MinWidth="860"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" UseLayoutRounding="True" SizeChanged="MainWindow_SizeChanged"
         Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource DisplayFont}">
 
@@ -33,7 +33,7 @@
                     <Image x:Name="ImgAppLogo" DockPanel.Dock="Left" Width="30" Height="30" VerticalAlignment="Top" Margin="0,3,14,0"/>
                     <StackPanel VerticalAlignment="Center">
                         <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="WinPulse Pro" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                            <TextBlock Text="KYBRN" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
                                        Margin="0,0,10,3" VerticalAlignment="Center"/>
                             <Border Background="{DynamicResource BadgeBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
                                     CornerRadius="6" Padding="8,3" Margin="0,1,10,3" VerticalAlignment="Center">
@@ -83,7 +83,7 @@
                             ToolTip="Abrir registro de actividad" AutomationProperties.Name="Abrir registro de actividad"
                             Click="BtnToggleActivityLog_Click"/>
                     <Button Content="{DynamicResource Str_BtnPrivacy}" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0" Click="BtnPrivacy_Click"/>
-                    <Button Content="{DynamicResource Str_BtnExit}" Style="{StaticResource DangerBtn}" Padding="12,7" ToolTip="Cerrar WinPulse Pro por completo. La X lo oculta junto al reloj." Click="BtnExitApp_Click"/>
+                    <Button Content="{DynamicResource Str_BtnExit}" Style="{StaticResource DangerBtn}" Padding="12,7" ToolTip="Cerrar KYBRN por completo. La X lo oculta junto al reloj." Click="BtnExitApp_Click"/>
                 </StackPanel>
             </Grid>
         </Border>

@@ -284,7 +284,7 @@ public class ProfilesAndReleaseTests
         var cmp = new GameComparison(Guid.NewGuid(), a, b);
 
         string md = BenchmarkReportExporter.FormatGameComparisonMarkdown(cmp, english: true);
-        Assert.Contains("WinPulse Pro · A/B Benchmark", md);
+        Assert.Contains("KYBRN · A/B Benchmark", md);
         Assert.Contains("cs2.exe", md);
         Assert.Contains("Dust2", md);
         Assert.Contains("+20", md);
