@@ -136,7 +136,7 @@
     .tour-sticky{
       position:sticky;top:0;height:100vh;
       display:flex;flex-direction:column;justify-content:center;
-      overflow:hidden;padding-top:64px;
+      overflow:hidden;padding:74px 0 32px;
     }
     .tour-grid{
       display:grid;
@@ -159,24 +159,25 @@
 
     /* Pure CSS 3D Laptop */
     .laptop-scene{
-      perspective:1650px;
-      perspective-origin:50% 42%;
+      perspective:1800px;
+      perspective-origin:50% 44%;
       display:flex;align-items:center;justify-content:center;
-      min-height:460px;position:relative;
-      contain:layout style paint;
+      min-height:540px;padding:30px 24px 110px;
+      position:relative;overflow:visible;
     }
     .laptop-glow{
-      position:absolute;width:82%;height:70%;border-radius:50%;
+      position:absolute;width:86%;height:78%;border-radius:50%;
       background:radial-gradient(circle,#c5ff4124 0%,#c5ff410a 38%,transparent 70%);
       pointer-events:none;
     }
     .laptop-3d{
       position:relative;
-      width:min(680px,82vw);
+      width:min(540px,72vw);
       aspect-ratio:16/10;
+      margin-top:-48px;
       transform-style:preserve-3d;
       will-change:transform;
-      transform:rotateX(12deg) rotateY(-22deg) rotateZ(0deg);
+      transform:rotateX(10deg) rotateY(-18deg) rotateZ(0deg);
     }
     .laptop-lid{
       position:absolute;inset:0;
@@ -209,8 +210,8 @@
     .screen-viewport{
       position:relative;flex:1;overflow:hidden;
       border-radius:8px;background:radial-gradient(circle at 75% 15%,#c5ff4114 0%,transparent 52%),#080a09;
-      border:1px solid #2a2d33;padding:16px 18px;
-      display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+      border:1px solid #2a2d33;padding:12px 14px;
+      display:flex;flex-direction:column;justify-content:space-between;gap:8px;
     }
     .hud-top{
       display:flex;align-items:center;justify-content:space-between;
@@ -228,9 +229,9 @@
       display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;align-content:center;
     }
     .hud-card{
-      background:#111316;border:1px solid #262a2e;border-radius:9px;
-      padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;
-      transition:border-color .35s ease, background .35s ease, box-shadow .35s ease, transform .35s ease;
+      background:#111316;border:1px solid #262a2e;border-radius:8px;
+      padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;
+      transition:border-color .3s ease, background .3s ease, transform .3s ease;
     }
     .hud-card.active{
       border-color:#c5ff41;
@@ -273,40 +274,40 @@
     /* Base / Keyboard Deck */
     .laptop-base{
       position:absolute;
-      left:-6%;right:-6%;top:100%;height:68%;
+      left:-4%;right:-4%;top:99.5%;height:56%;
       transform-origin:top center;
-      transform:rotateX(78deg);
+      transform:rotateX(74deg);
       transform-style:preserve-3d;
       background:linear-gradient(180deg,#25282e 0%,#15171b 82%,#0e0f12 100%);
       border:1.5px solid #3e4148;
-      border-radius:6px 6px 22px 22px;
-      padding:18px 8% 14px;
-      box-shadow:0 36px 80px #000000b5;
+      border-radius:4px 4px 20px 20px;
+      padding:16px 7% 12px;
+      box-shadow:0 30px 64px #000000a8;
       display:flex;flex-direction:column;justify-content:space-between;
     }
     .base-hinge{
-      position:absolute;top:-6px;left:12%;right:12%;height:9px;
+      position:absolute;top:-5px;left:14%;right:14%;height:8px;
       background:#0b0c0f;border-radius:4px;border:1px solid #34373d;
     }
     .kbd{
-      display:grid;grid-template-columns:repeat(14,1fr);gap:4px;
-      padding:10px;border-radius:8px;background:#0d0e11;border:1px solid #2a2c32;
+      display:grid;grid-template-columns:repeat(14,1fr);gap:3px;
+      padding:8px;border-radius:7px;background:#0d0e11;border:1px solid #2a2c32;
     }
     .kbd i{
-      height:15px;border-radius:3px;
+      height:12px;border-radius:2.5px;
       background:#1d1f24;border-bottom:1.5px solid #c5ff4124;
     }
     .kbd i.accent{background:#232c14;border-bottom-color:#c5ff41aa}
     .kbd i.space{grid-column:span 5}
     .trackpad{
-      width:30%;height:34%;margin:10px auto 0;
-      border-radius:10px;background:#1a1c21;
+      width:30%;height:32%;margin:8px auto 0;
+      border-radius:8px;background:#1a1c21;
       border:1px solid #33363d;
     }
     .base-lip{
-      position:absolute;left:0;right:0;bottom:-12px;height:12px;
+      position:absolute;left:0;right:0;bottom:-10px;height:10px;
       background:linear-gradient(180deg,#2d3038,#131418);
-      border-radius:0 0 12px 12px;
+      border-radius:0 0 10px 10px;
       transform-origin:top center;
       transform:rotateX(-85deg);
       border-bottom:1px solid #484c55;
@@ -424,9 +425,9 @@
     @keyframes barpulse{50%{transform:scaleX(.84)}}
 
     @media(max-width:960px){
-      .tour-grid{grid-template-columns:1fr;gap:28px}
-      .laptop-scene{min-height:330px}
-      .laptop-3d{width:min(540px,84vw)}
+      .tour-grid{grid-template-columns:1fr;gap:24px}
+      .laptop-scene{min-height:380px;padding:24px 12px 86px}
+      .laptop-3d{width:min(460px,78vw);margin-top:-32px}
       .demo-stats{grid-template-columns:1fr}
       .grid,.grid-3,.mockup-grid{grid-template-columns:1fr}
     }
@@ -1013,12 +1014,12 @@
 
       const t = Math.max(0, Math.min(1, (y - tourTop) / tourScrollable));
 
-      const rotY = -28 + Math.sin(t * Math.PI * 2) * 26 + (t * 14 - 7);
-      const rotX = 16 - Math.sin(t * Math.PI) * 10;
-      const rotZ = Math.sin(t * Math.PI * 2) * 1.8;
-      const scale = 0.94 + Math.sin(t * Math.PI) * 0.08;
-      const liftY = Math.cos(t * Math.PI * 2) * 10;
-      const lidAngle = t < 0.18 ? -38 + (t / 0.18) * 34 : -4;
+      const rotY = -20 + Math.sin(t * Math.PI * 2) * 18 + (t * 8 - 4);
+      const rotX = 12 - Math.sin(t * Math.PI) * 6;
+      const rotZ = Math.sin(t * Math.PI * 2) * 1.2;
+      const scale = 0.92 + Math.sin(t * Math.PI) * 0.06;
+      const liftY = Math.cos(t * Math.PI * 2) * 6;
+      const lidAngle = t < 0.16 ? -28 + (t / 0.16) * 26 : -2;
 
       laptop3d.style.transform = `translate3d(0,${liftY.toFixed(1)}px,0) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
       laptopLid.style.transform = `rotateX(${lidAngle.toFixed(2)}deg)`;
