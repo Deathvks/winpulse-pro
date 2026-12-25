@@ -69,30 +69,37 @@
     .lime{color:#c5ff41}
     .mono{font-family:'Geist Mono',monospace;letter-spacing:0}
 
-    /* Hero */
+    /* Hero — full viewport width & fits every screen height cleanly */
     .hero{
-      min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-      position:relative;overflow:hidden;padding-top:120px;
+      width:100%;
+      min-height:100svh;
+      display:flex;flex-direction:column;justify-content:center;
+      position:relative;overflow:hidden;
+      padding:clamp(76px,10vh,112px) 6% clamp(26px,4vh,48px);
+      border-bottom:1px solid #303236;
       contain:layout style paint;
     }
-    .hero-inner{position:relative;z-index:2;max-width:1320px}
+    .hero-inner{position:relative;z-index:2;max-width:1320px;width:100%;margin:0 auto}
     .hero-logo{
-      width:clamp(84px,14vw,150px);height:auto;margin-bottom:28px;
+      width:clamp(54px,9vh,112px);height:auto;margin-bottom:clamp(12px,2.2vh,22px);
       will-change:transform;
       animation:arrival 1s ease-out both, levitate 4.5s 1s ease-in-out infinite;
     }
-    .hero h1{animation:arrival 1s .12s both}
+    .hero h1{
+      font-size:clamp(56px,11.5vw,168px);line-height:.88;letter-spacing:-.085em;
+      animation:arrival 1s .12s both;
+    }
     .hero .lead{
-      font-size:clamp(19px,2.5vw,32px);color:#f4f4f5;
-      margin:24px 0 32px;max-width:860px;line-height:1.3;
-      letter-spacing:-.03em;
+      font-size:clamp(16px,2vw,26px);color:#f4f4f5;
+      margin:clamp(12px,2.2vh,22px) 0 clamp(16px,2.8vh,28px);
+      max-width:760px;line-height:1.35;letter-spacing:-.025em;
       animation:arrival .9s .26s both;
     }
-    .hero .micro{animation:arrival .8s both}
+    .hero .micro{animation:arrival .8s both;margin-bottom:clamp(4px,1vh,10px)}
     .hero-cta{display:flex;flex-wrap:wrap;gap:12px;animation:arrival .9s .38s both}
     .btn{
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
-      padding:14px 24px;border-radius:12px;font-weight:600;font-size:14px;
+      padding:clamp(11px,1.5vh,14px) 22px;border-radius:12px;font-weight:600;font-size:14px;
       border:1px solid transparent;cursor:pointer;
       transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
     }
@@ -102,18 +109,19 @@
     .btn-secondary{background:#17181c;color:#f4f4f5;border-color:#35373c}
     .btn-secondary:hover{border-color:#c5ff41;color:#c5ff41}
     .hero-metrics{
-      display:flex;flex-wrap:wrap;gap:28px;margin-top:46px;
-      padding-top:26px;border-top:1px solid #26282d;
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;
+      margin-top:clamp(22px,4vh,42px);
+      padding-top:clamp(16px,2.6vh,24px);border-top:1px solid #26282d;
       font:12px 'Geist Mono',monospace;color:#aeb0b4;
       animation:arrival .9s .5s both;
     }
-    .hero-metrics strong{color:#f4f4f5;display:block;font-size:18px;font-family:Geist,sans-serif;letter-spacing:-.03em;margin-bottom:3px}
+    .hero-metrics strong{color:#f4f4f5;display:block;font-size:clamp(16px,1.6vw,20px);font-family:Geist,sans-serif;letter-spacing:-.03em;margin-bottom:2px}
 
     .field{
-      position:absolute;inset:0 -26% 0 24%;width:105%;height:100%;
-      opacity:.48;pointer-events:none;z-index:1;
+      position:absolute;inset:-8% -8%;width:116%;height:116%;
+      opacity:.52;pointer-events:none;z-index:1;
       will-change:transform;
-      animation:fieldmove 8s ease-in-out infinite alternate;
+      animation:fieldmove 9s ease-in-out infinite alternate;
     }
     .field path{
       fill:none;stroke:#c5ff41;stroke-width:1.4;
@@ -415,7 +423,7 @@
     /* Keyframes */
     @keyframes arrival{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
     @keyframes levitate{50%{transform:translateY(-12px) scale(1.06)}}
-    @keyframes fieldmove{to{transform:translate(-34px,48px) rotate(8deg) scale(1.12)}}
+    @keyframes fieldmove{to{transform:translate3d(-26px,20px,0) rotate(2.5deg) scale(1.04)}}
     @keyframes sweep{to{background-position:-250% 0}}
     @keyframes spin{to{transform:rotate(360deg)}}
     @keyframes flow{to{stroke-dashoffset:-52}}
@@ -434,12 +442,42 @@
     @media(max-width:700px){
       header{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 5%;backdrop-filter:none;background:#101114fa}
       nav{width:100%;gap:10px 14px;overflow:visible;flex-wrap:wrap}
-      section{padding:68px 0;scroll-margin-top:115px}
+      section{padding:64px 0;scroll-margin-top:115px}
       #privacy{scroll-margin-top:125px}
-      .hero{padding-top:148px}
-      .tour-wrapper{height:auto}
-      .tour-sticky{position:relative;height:auto;padding:64px 0}
-      .laptop-base{display:none}
+      .hero{padding:118px 6% 32px;min-height:100svh}
+      .hero-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+      .tour-wrapper{height:280vh}
+      .tour-sticky{position:sticky;top:0;height:100svh;padding:96px 0 18px;justify-content:center}
+      .tour-grid{gap:16px}
+      .tour-copy h2{font-size:28px;margin:8px 0 8px}
+      .tour-step-desc{font-size:13.5px;min-height:0;line-height:1.5}
+      .tour-pills{margin-top:12px;gap:6px}
+      .tour-pill{padding:5px 9px;font-size:10px}
+      .tour-bar{margin-top:12px}
+      .laptop-scene{min-height:245px;padding:10px 4px 58px}
+      .laptop-3d{width:min(330px,84vw);margin-top:-18px}
+      .lid-front{padding:8px 8px 11px;border-radius:12px 12px 4px 4px}
+      .lid-cam{margin:0 auto 5px;width:4px;height:4px}
+      .lid-chin{font-size:7px;margin-top:4px}
+      .screen-viewport{padding:8px 9px;gap:5px}
+      .hud-top{padding-bottom:5px;font-size:7.5px}
+      .hud-brand img{width:12px;height:12px}
+      .hud-pill{font-size:7px;padding:2px 6px}
+      .hud-grid{gap:4px}
+      .hud-card{padding:5px 6px;border-radius:6px}
+      .hud-k{font-size:6.5px}
+      .hud-v{font-size:9.5px;margin:2px 0 1px}
+      .hud-s{display:none}
+      .hud-mini-bar{margin-top:4px;height:2px}
+      .hud-wave-box{height:30px;padding:2px 6px}
+      .hud-wave-box svg{height:24px}
+      .hud-fps{min-width:48px}
+      .hud-fps strong{font-size:10px}
+      .hud-fps span{font-size:6px}
+      .laptop-base{padding:9px 6% 7px;height:52%}
+      .kbd{padding:4px;gap:2px}
+      .kbd i{height:6px;border-radius:1.5px;border-bottom-width:1px}
+      .trackpad{height:28%;margin-top:4px;border-radius:4px}
       .tile{padding:22px}
     }
     @media(prefers-reduced-motion:reduce){
@@ -470,38 +508,40 @@
     <div id="progress"></div>
   </header>
 
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero" style="border-bottom:1px solid #303236">
-      <svg class="field" viewBox="0 0 900 700" aria-hidden="true">
-        <path d="M120 680 Q320 420 900 120" />
-        <path d="M40 600 Q360 360 900 200" />
-        <path d="M180 720 Q420 460 920 280" />
-        <path d="M0 490 Q340 280 900 90" />
-        <path d="M260 720 Q480 480 920 380" />
-        <path d="M-40 360 Q320 190 900 40" />
-        <path d="M360 720 Q560 520 940 460" />
-      </svg>
+  <!-- FULL-BLEED HERO (outside main so lines & sheen span 100% width!) -->
+  <section id="top" class="hero">
+    <svg class="field" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-80 780 Q380 460 1540 80" />
+      <path d="M-140 690 Q440 390 1540 190" />
+      <path d="M40 840 Q560 510 1560 280" />
+      <path d="M-120 560 Q400 280 1540 40" />
+      <path d="M180 860 Q680 540 1560 390" />
+      <path d="M-180 420 Q340 190 1500 -20" />
+      <path d="M340 880 Q800 590 1560 490" />
+      <path d="M520 880 Q940 640 1560 590" />
+    </svg>
 
-      <div class="hero-inner">
-        <img class="hero-logo" src="assets/logo-k.png" alt="Logo KYBRN" />
-        <div class="micro" data-i18n="hero_pill">Windows 10 y 11 · Sin telemetría oculta · 100 % reversible</div>
-        <h1>KYBRN</h1>
-        <p class="lead" data-i18n="hero_lead">
-          Optimiza energía, GPU, RAM y red sin romper tus juegos. Cada ajuste se verifica en Windows y se revierte en un clic.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9N3WLPKS17TN" data-i18n="cta_store">Obtener en Microsoft Store</a>
-          <a class="btn btn-secondary" href="https://github.com/Deathvks/winpulse-pro/releases/latest" data-i18n="cta_github">Descargar en GitHub</a>
-        </div>
-        <div class="hero-metrics">
-          <div><strong>4</strong><span data-i18n="m1">Perfiles reversibles</span></div>
-          <div><strong>5</strong><span data-i18n="m2">Diagnósticos solo lectura</span></div>
-          <div><strong>0 €</strong><span data-i18n="m3">Sin anuncios ni rastreo</span></div>
-          <div><strong>ES / EN</strong><span data-i18n="m4">Tema Claro, Oscuro y Sistema</span></div>
-        </div>
+    <div class="hero-inner">
+      <img class="hero-logo" src="assets/logo-k.png" alt="Logo KYBRN" />
+      <div class="micro" data-i18n="hero_pill">Windows 10 y 11 · Sin telemetría oculta · 100 % reversible</div>
+      <h1>KYBRN</h1>
+      <p class="lead" data-i18n="hero_lead">
+        Optimiza energía, GPU, RAM y red sin romper tus juegos. Cada ajuste se verifica en Windows y se revierte en un clic.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9N3WLPKS17TN" data-i18n="cta_store">Obtener en Microsoft Store</a>
+        <a class="btn btn-secondary" href="https://github.com/Deathvks/winpulse-pro/releases/latest" data-i18n="cta_github">Descargar en GitHub</a>
       </div>
-    </section>
+      <div class="hero-metrics">
+        <div><strong>4</strong><span data-i18n="m1">Perfiles reversibles</span></div>
+        <div><strong>5</strong><span data-i18n="m2">Diagnósticos solo lectura</span></div>
+        <div><strong>0 €</strong><span data-i18n="m3">Sin anuncios ni rastreo</span></div>
+        <div><strong>ES / EN</strong><span data-i18n="m4">Tema Claro, Oscuro y Sistema</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
 
     <!-- 3D SCROLL-DRIVEN LAPTOP SHOWCASE -->
     <div id="laptop-tour" class="tour-wrapper">
@@ -1010,16 +1050,18 @@
       const pageRatio = Math.max(0, Math.min(1, y / docMax));
       progressEl.style.width = `${(pageRatio * 100).toFixed(2)}%`;
 
-      if (reducedMotion || window.innerWidth <= 700) return;
+      if (reducedMotion) return;
 
       const t = Math.max(0, Math.min(1, (y - tourTop) / tourScrollable));
+      const isMobile = window.innerWidth <= 700;
+      const yawAmp = isMobile ? 14 : 18;
 
-      const rotY = -20 + Math.sin(t * Math.PI * 2) * 18 + (t * 8 - 4);
-      const rotX = 12 - Math.sin(t * Math.PI) * 6;
-      const rotZ = Math.sin(t * Math.PI * 2) * 1.2;
-      const scale = 0.92 + Math.sin(t * Math.PI) * 0.06;
-      const liftY = Math.cos(t * Math.PI * 2) * 6;
-      const lidAngle = t < 0.16 ? -28 + (t / 0.16) * 26 : -2;
+      const rotY = (isMobile ? -14 : -20) + Math.sin(t * Math.PI * 2) * yawAmp + (t * 8 - 4);
+      const rotX = (isMobile ? 10 : 12) - Math.sin(t * Math.PI) * 5;
+      const rotZ = Math.sin(t * Math.PI * 2) * (isMobile ? 0.8 : 1.2);
+      const scale = (isMobile ? 0.96 : 0.92) + Math.sin(t * Math.PI) * 0.05;
+      const liftY = Math.cos(t * Math.PI * 2) * (isMobile ? 4 : 6);
+      const lidAngle = t < 0.16 ? -26 + (t / 0.16) * 24 : -2;
 
       laptop3d.style.transform = `translate3d(0,${liftY.toFixed(1)}px,0) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
       laptopLid.style.transform = `rotateX(${lidAngle.toFixed(2)}deg)`;
