@@ -204,19 +204,54 @@
     }
     .screen-viewport{
       position:relative;flex:1;overflow:hidden;
-      border-radius:8px;background:#080909;
-      border:1px solid #2a2d33;
+      border-radius:8px;background:radial-gradient(circle at 75% 15%,#c5ff4114 0%,transparent 52%),#080a09;
+      border:1px solid #2a2d33;padding:16px 18px;
+      display:flex;flex-direction:column;justify-content:space-between;gap:10px;
     }
-    .screen-viewport img{
-      position:absolute;inset:0;width:100%;height:100%;
-      object-fit:cover;object-position:top center;
-      opacity:0;transform:scale(1.03);
-      transition:opacity .45s ease, transform .55s ease;
+    .hud-top{
+      display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid #222624;padding-bottom:9px;
+      font:600 10px 'Geist Mono',monospace;letter-spacing:.12em;color:#9aa0a8;
     }
-    .screen-viewport img.active{opacity:1;transform:scale(1)}
+    .hud-brand{display:flex;align-items:center;gap:8px;color:#f4f4f5}
+    .hud-brand img{width:16px;height:16px;object-fit:contain}
+    .hud-pill{
+      padding:3px 8px;border-radius:999px;
+      background:#c5ff411f;border:1px solid #c5ff4166;color:#c5ff41;
+      font-size:9px;
+    }
+    .hud-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;align-content:center;
+    }
+    .hud-card{
+      background:#111316;border:1px solid #262a2e;border-radius:9px;
+      padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;
+      transition:border-color .35s ease, background .35s ease, box-shadow .35s ease, transform .35s ease;
+    }
+    .hud-card.active{
+      border-color:#c5ff41;
+      background:#151910;
+      box-shadow:0 0 18px #c5ff4124;
+      transform:translateY(-2px);
+    }
+    .hud-k{font:500 8.5px 'Geist Mono',monospace;letter-spacing:.1em;color:#7f858d;text-transform:uppercase}
+    .hud-card.active .hud-k{color:#c5ff41}
+    .hud-v{font:700 13.5px Geist,sans-serif;color:#f4f4f5;margin:4px 0 3px;letter-spacing:-.02em}
+    .hud-s{font:400 8.5px 'Geist Mono',monospace;color:#9aa0a8}
+    .hud-mini-bar{height:3px;background:#23272c;border-radius:3px;margin-top:7px;overflow:hidden}
+    .hud-mini-bar i{display:block;height:100%;background:#c5ff41;border-radius:3px;transform-origin:left;animation:barpulse 2.6s ease-in-out infinite}
+    .hud-wave-box{
+      position:relative;height:52px;border-radius:8px;overflow:hidden;
+      background:#0d0f12;border:1px solid #23272c;padding:4px 8px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .hud-wave-box svg{flex:1;height:40px;display:block}
+    .hud-fps{text-align:right;min-width:74px}
+    .hud-fps strong{display:block;font:700 18px 'Geist Mono',monospace;color:#c5ff41;line-height:1}
+    .hud-fps span{font:500 8px 'Geist Mono',monospace;color:#7f858d;letter-spacing:.1em}
     .screen-sheen{
       position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(125deg,#ffffff14 0%,transparent 38%,transparent 70%,#c5ff410b 100%);
+      background:linear-gradient(125deg,#ffffff12 0%,transparent 38%,transparent 70%,#c5ff410b 100%);
     }
     .lid-chin{
       font:600 9px 'Geist Mono',monospace;letter-spacing:.26em;
@@ -490,12 +525,58 @@
                 <div class="lid-front">
                   <div class="lid-cam"></div>
                   <div class="screen-viewport">
-                    <img src="assets/shot-01.jpg" alt="KYBRN Inicio y Energía" class="active" data-screen="0" />
-                    <img src="assets/shot-02.jpg" alt="KYBRN FPS, GPU y CPU" data-screen="1" />
-                    <img src="assets/shot-03.jpg" alt="KYBRN Procesos y RAM" data-screen="2" />
-                    <img src="assets/shot-04.jpg" alt="KYBRN Pruebas A/B" data-screen="3" />
-                    <img src="assets/shot-05.jpg" alt="KYBRN Red y Ratón" data-screen="4" />
-                    <img src="assets/shot-06.jpg" alt="KYBRN Historial" data-screen="5" />
+                    <div class="hud-top">
+                      <span class="hud-brand"><img src="assets/logo-k.png" alt="" />KYBRN · ENGINE</span>
+                      <span class="hud-pill" data-i18n="hud_status">JUGAR · ACTIVO</span>
+                    </div>
+                    <div class="hud-grid" id="hudGrid">
+                      <div class="hud-card active" data-hud="0">
+                        <span class="hud-k">01 · POWER</span>
+                        <span class="hud-v">5–100% CPU</span>
+                        <span class="hud-s">Boost · EcoQoS</span>
+                        <div class="hud-mini-bar"><i style="width:96%"></i></div>
+                      </div>
+                      <div class="hud-card" data-hud="1">
+                        <span class="hud-k">02 · GPU</span>
+                        <span class="hud-v">HAGS + dGPU</span>
+                        <span class="hud-s">Game Mode · FSO</span>
+                        <div class="hud-mini-bar"><i style="width:88%;animation-delay:-.5s"></i></div>
+                      </div>
+                      <div class="hud-card" data-hud="2">
+                        <span class="hud-k">03 · RAM</span>
+                        <span class="hud-v">Auto-close</span>
+                        <span class="hud-s">Shaders safe ✓</span>
+                        <div class="hud-mini-bar"><i style="width:82%;animation-delay:-1s"></i></div>
+                      </div>
+                      <div class="hud-card" data-hud="3">
+                        <span class="hud-k">04 · BENCH</span>
+                        <span class="hud-v">PresentMon</span>
+                        <span class="hud-s">A/B · PNG · MD</span>
+                        <div class="hud-mini-bar"><i style="width:90%;animation-delay:-1.4s"></i></div>
+                      </div>
+                      <div class="hud-card" data-hud="4">
+                        <span class="hud-k">05 · LATENCY</span>
+                        <span class="hud-v">TCP · 1:1 Aim</span>
+                        <span class="hud-s">USB/PCIe active</span>
+                        <div class="hud-mini-bar"><i style="width:85%;animation-delay:-1.8s"></i></div>
+                      </div>
+                      <div class="hud-card" data-hud="5">
+                        <span class="hud-k">06 · SAFETY</span>
+                        <span class="hud-v">100% Revert</span>
+                        <span class="hud-s">Baseline saved</span>
+                        <div class="hud-mini-bar"><i style="width:100%;animation-delay:-2.2s"></i></div>
+                      </div>
+                    </div>
+                    <div class="hud-wave-box">
+                      <svg viewBox="0 0 380 40" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="wave" d="M0 24 Q28 6 56 22 T112 20 T168 18 T224 14 T280 12 T336 10 T380 8" fill="none" stroke="#c5ff41" stroke-width="2" />
+                        <path d="M0 30 L50 28 L110 26 L180 29 L240 25 L310 24 L380 22" fill="none" stroke="#f4f4f5" stroke-opacity=".35" stroke-width="1.2" />
+                      </svg>
+                      <div class="hud-fps">
+                        <strong>1% LOW</strong>
+                        <span>VERIFIED</span>
+                      </div>
+                    </div>
                     <div class="screen-sheen"></div>
                   </div>
                   <div class="lid-chin">KYBRN</div>
@@ -761,7 +842,8 @@
       m2: "Read-only diagnostics",
       m3: "No ads or tracking",
       m4: "Light, Dark & System",
-      tour_hint: "↓ Scroll to rotate the laptop and explore the app",
+      hud_status: "GAMING · ACTIVE",
+      tour_hint: "↓ Scroll to rotate the laptop and explore each layer",
       eng_kicker: "LIVE TELEMETRY",
       eng_title: "Every change is measured, never guessed",
       eng_sub: "No miracle registry hacks. KYBRN reads back the real Windows state before and after each profile and surfaces real read-only bottlenecks.",
@@ -837,7 +919,7 @@
     const tourDesc = document.getElementById("tourDesc");
     const tourBar = document.getElementById("tourBar");
     const pills = [...document.querySelectorAll(".tour-pill")];
-    const screens = [...document.querySelectorAll(".screen-viewport img")];
+    const hudCards = [...document.querySelectorAll("#hudGrid .hud-card")];
     const mockupCards = [...document.querySelectorAll(".mockup-card")];
 
     function applyStep(idx) {
@@ -847,7 +929,7 @@
       tourTitle.textContent = item.t;
       tourDesc.textContent = item.d;
       pills.forEach((p, i) => p.classList.toggle("active", i === activeStep));
-      screens.forEach((img, i) => img.classList.toggle("active", i === activeStep));
+      hudCards.forEach((card, i) => card.classList.toggle("active", i === activeStep));
     }
 
     function setLang(lang) {
