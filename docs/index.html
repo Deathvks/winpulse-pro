@@ -367,8 +367,34 @@
       font:12px 'Geist Mono',monospace;color:#8c919a;line-height:1.55;
     }
     .impact-note strong{color:#c5ff41}
+    .games-wrap{margin-top:26px;padding-top:24px;border-top:1px solid #26282d}
+    .games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+    .game-card{
+      background:#111316;border:1px solid #262a2e;border-radius:14px;
+      padding:16px 18px;transition:border-color .25s;
+    }
+    .game-card:hover{border-color:#c5ff41}
+    .game-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .game-id{display:flex;align-items:center;gap:12px}
+    .game-badge{
+      width:40px;height:40px;border-radius:10px;flex-shrink:0;
+      display:grid;place-items:center;
+      background:#171a16;border:1px solid #353b30;
+      font:700 11px 'Geist Mono',monospace;color:#c5ff41;letter-spacing:.03em;
+    }
+    .game-name{font-size:15px;font-weight:600;color:#f4f4f5;display:block}
+    .game-tag{font:10.5px 'Geist Mono',monospace;color:#7f858d}
+    .game-delta{
+      font:700 13px 'Geist Mono',monospace;color:#c5ff41;
+      background:#c5ff4118;border:1px solid #c5ff414d;
+      padding:4px 9px;border-radius:999px;white-space:nowrap;
+    }
+    .game-bars{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+    .game-row{display:grid;grid-template-columns:76px 1fr 62px;align-items:center;gap:9px;font:10.5px 'Geist Mono',monospace;color:#8c919a}
+    .game-row.after{color:#c5ff41}
+    .game-row strong{text-align:right;font-weight:600}
     @media(max-width:820px){
-      .impact-grid{grid-template-columns:1fr}
+      .impact-grid,.games-grid{grid-template-columns:1fr}
       .energy-demo{padding:20px}
     }
 
@@ -735,8 +761,97 @@
           </div>
         </div>
 
+        <div class="games-wrap">
+          <div class="micro" data-i18n="games_kicker">ESTIMACIÓN POR JUEGO · ESCENARIO CON CUELLOS DE BOTELLA</div>
+          <div class="games-grid">
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">CS2</div>
+                  <div><span class="game-name">Counter-Strike 2</span><span class="game-tag" data-i18n="gt_cpu">CPU-bound · 1080p</span></div>
+                </div>
+                <span class="game-delta">+9 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:78%"></i></div><strong>220 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:86%"></i></div><strong>240 FPS</strong></div>
+              </div>
+            </div>
+
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">VAL</div>
+                  <div><span class="game-name">Valorant</span><span class="game-tag" data-i18n="gt_cpu">CPU-bound · 1080p</span></div>
+                </div>
+                <span class="game-delta">+9 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:82%"></i></div><strong>280 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:91%;transition-delay:.08s"></i></div><strong>305 FPS</strong></div>
+              </div>
+            </div>
+
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">FN</div>
+                  <div><span class="game-name">Fortnite</span><span class="game-tag" data-i18n="gt_fn">DirectX · 1080p</span></div>
+                </div>
+                <span class="game-delta">+8 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:68%"></i></div><strong>140 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:76%;transition-delay:.16s"></i></div><strong>152 FPS</strong></div>
+              </div>
+            </div>
+
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">MC</div>
+                  <div><span class="game-name">Minecraft (Java)</span><span class="game-tag" data-i18n="gt_mc">RAM + CPU · 1080p</span></div>
+                </div>
+                <span class="game-delta">+12 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:70%"></i></div><strong>180 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:82%;transition-delay:.22s"></i></div><strong>202 FPS</strong></div>
+              </div>
+            </div>
+
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">APEX</div>
+                  <div><span class="game-name">Apex Legends</span><span class="game-tag" data-i18n="gt_apex">1% low · 1080p</span></div>
+                </div>
+                <span class="game-delta">+7 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:66%"></i></div><strong>135 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:73%;transition-delay:.28s"></i></div><strong>145 FPS</strong></div>
+              </div>
+            </div>
+
+            <div class="game-card">
+              <div class="game-head">
+                <div class="game-id">
+                  <div class="game-badge">CP77</div>
+                  <div><span class="game-name">Cyberpunk 2077</span><span class="game-tag" data-i18n="gt_cp">ReBAR + GPU · 1440p</span></div>
+                </div>
+                <span class="game-delta">+8 %</span>
+              </div>
+              <div class="game-bars">
+                <div class="game-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:54%"></i></div><strong>62 FPS</strong></div>
+                <div class="game-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:61%;transition-delay:.34s"></i></div><strong>67 FPS</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="impact-note">
-          <span data-i18n="imp_note"><strong>Transparencia:</strong> si tu PC ya viene bien configurado, la ganancia puede ser menor o casi nula. Por eso incluimos Pruebas A/B con PresentMon para medir <strong>tu equipo real</strong>.</span>
+          <span data-i18n="imp_note"><strong>Transparencia:</strong> valores orientativos ilustrativos cuando existían cuellos de botella (VBS/HVCI activo, energía limitada, ReBAR/XMP apagado o apps pesadas en 2.º plano). En un PC ya optimizado la diferencia puede ser menor — por eso incluimos Pruebas A/B con PresentMon para medir <strong>tu equipo real</strong>.</span>
         </div>
       </div>
     </section>
@@ -949,7 +1064,13 @@
       imp3_d: "With Game DVR disabled, foreground game priority, EcoQoS on background apps, and dedicated GPU (dGPU) forced.",
       imp4_t: "Real screen smoothness",
       imp4_d: "Many gaming monitors default to 60 Hz in Windows. KYBRN warns you if your display is running below its max refresh rate.",
-      imp_note: "<strong>Honesty first:</strong> if your PC is already well tuned, gains may be small or near zero. That is why we include PresentMon A/B tests to measure <strong>your actual hardware</strong>.",
+      games_kicker: "PER-GAME ESTIMATE · BOTTLENECKED SCENARIO",
+      gt_cpu: "CPU-bound · 1080p",
+      gt_fn: "DirectX · 1080p",
+      gt_mc: "RAM + CPU · 1080p",
+      gt_apex: "1% low · 1080p",
+      gt_cp: "ReBAR + GPU · 1440p",
+      imp_note: "<strong>Honesty first:</strong> illustrative estimates when bottlenecks exist (VBS/HVCI running, capped power, ReBAR/XMP off, or heavy background apps). On an already tuned PC gains may be smaller — use PresentMon A/B tests to measure <strong>your actual hardware</strong>.",
       feat_kicker: "CAPABILITIES",
       feat_title: "Everything that matters before gaming or work",
       f1_t: "Reversible profiles",
