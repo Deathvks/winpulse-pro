@@ -106,6 +106,59 @@ namespace WinPulseOptimizer
                 : "Desactivado: solo se aplicará a los .exe añadidos o con perfil dGPU.";
         }
 
+        private async void BtnDetectDgpuGames_Click(object sender, RoutedEventArgs e)
+        {
+            TxtDgpuGamesStatus.Text = "Buscando juegos instalados…";
+            List<InstalledGameEntry> games;
+            try
+            {
+                games = await System.Threading.Tasks.Task.Run(InstalledGameScanner.ScanInstalledGames);
+            }
+            catch (Exception ex)
+            {
+                TxtDgpuGamesStatus.Text = $"No se pudieron detectar juegos: {ex.Message}";
+                return;
+            }
+
+            if (games.Count == 0)
+            {
+                TxtDgpuGamesStatus.Text = "No se detectaron juegos en Steam, Epic, Ubisoft o GOG. Usa «Añadir juego (.exe)…».";
+                return;
+            }
+
+            var picker = new InstalledGamesWindow(games) { Owner = this };
+            if (picker.ShowDialog() != true || picker.SelectedGames.Count == 0)
+            {
+                TxtDgpuGamesStatus.Text = "";
+                return;
+            }
+
+            int added = 0;
+            foreach (var game in picker.SelectedGames)
+            {
+                try
+                {
+                    if (OptimizerEngine.SetDedicatedGpuForExecutable(game.ExecutablePath, enable: true))
+                        added++;
+                }
+                catch (Exception ex)
+                {
+                    TxtDgpuGamesStatus.Text = ex.Message;
+                }
+            }
+            RefreshDgpuGamesList();
+            if (added > 0)
+            {
+                string label = added == 1 ? picker.SelectedGames[0].Name : $"{added} juegos";
+                TxtDgpuGamesStatus.Text = $"Preferencia dGPU guardada para {label}. Se aplicará al abrir el juego.";
+                Log($"Gráfica dedicada (Alto rendimiento) configurada para {label}.");
+            }
+            else
+            {
+                TxtDgpuGamesStatus.Text = "Los juegos seleccionados ya tenían asignada la gráfica dedicada.";
+            }
+        }
+
         private void BtnAddDgpuGame_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new OpenFileDialog

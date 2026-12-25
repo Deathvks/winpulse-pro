@@ -1,7 +1,7 @@
 <Window x:Class="WinPulseOptimizer.GameProfileImportWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Importar perfiles por juego" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="720" Height="450" MinWidth="520" MinHeight="350"
+        Title="{DynamicResource Str_ImportTitle}" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="720" Height="450" MinWidth="520" MinHeight="350"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable Text, Segoe UI">
     <Window.Resources>
@@ -13,13 +13,13 @@
     <DockPanel Margin="20">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <TextBlock x:Name="TxtFileName" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <CheckBox x:Name="SwReplaceNames" Content="Reemplazar perfiles locales con el mismo nombre"
+            <CheckBox x:Name="SwReplaceNames" Content="{DynamicResource Str_ImportReplaceNames}"
                       Foreground="{DynamicResource TextBrush}" Margin="0,10,0,0" Checked="ReplaceNames_Changed" Unchecked="ReplaceNames_Changed"/>
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <WrapPanel DockPanel.Dock="Right" Margin="12,0,0,0">
-                <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0"/>
-                <Button x:Name="BtnConfirmImport" Content="Importar perfiles" IsDefault="True" IsEnabled="False"
+                <Button Content="{DynamicResource Str_Cancel}" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,6,0"/>
+                <Button x:Name="BtnConfirmImport" Content="{DynamicResource Str_ImportConfirm}" IsDefault="True" IsEnabled="False"
                         Style="{StaticResource PrimaryBtn}" Click="ConfirmImport_Click"/>
             </WrapPanel>
             <TextBlock x:Name="TxtImportSummary" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
@@ -38,9 +38,9 @@
                 </Style>
             </DataGrid.ColumnHeaderStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Perfil" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource WrappedCell}"/>
-                <DataGridTextColumn Header="Ejecutables" Binding="{Binding Executables}" Width="1.3*" ElementStyle="{StaticResource WrappedCell}"/>
-                <DataGridTextColumn Header="Resultado" Binding="{Binding Result}" Width="1.6*" ElementStyle="{StaticResource WrappedCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColProfile}" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource WrappedCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColExecutables}" Binding="{Binding Executables}" Width="1.3*" ElementStyle="{StaticResource WrappedCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColResult}" Binding="{Binding Result}" Width="1.6*" ElementStyle="{StaticResource WrappedCell}"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

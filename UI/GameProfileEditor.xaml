@@ -1,49 +1,52 @@
 <Window x:Class="WinPulseOptimizer.GameProfileEditor"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Perfil por juego" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="720" Height="660" MinWidth="560" MinHeight="460"
+        Title="{DynamicResource Str_GameProfEditorTitle}" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="720" Height="660" MinWidth="560" MinHeight="460"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource DisplayFont}">
     <DockPanel Margin="20">
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0"/>
-                <Button Content="Guardar perfil" IsDefault="True" Style="{StaticResource PrimaryBtn}" Click="BtnSave_Click"/>
+                <Button Content="{DynamicResource Str_Cancel}" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0"/>
+                <Button Content="{DynamicResource Str_GameProfSave}" IsDefault="True" Style="{StaticResource PrimaryBtn}" Click="BtnSave_Click"/>
             </StackPanel>
             <TextBlock x:Name="TxtValidation" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,8,0">
-                <Label Content="Nombre del perfil" Target="{Binding ElementName=TxtName}" Foreground="{DynamicResource TextBrush}"/>
+                <Label Content="{DynamicResource Str_GameProfNameLabel}" Target="{Binding ElementName=TxtName}" Foreground="{DynamicResource TextBrush}"/>
                 <TextBox x:Name="TxtName" MaxLength="48" Padding="6" Margin="0,0,0,8"/>
-                <Label Content="Plan de energía base" Target="{Binding ElementName=CmbPowerBase}" Foreground="{DynamicResource TextBrush}"/>
+                <Label Content="{DynamicResource Str_GameProfBaseLabel}" Target="{Binding ElementName=CmbPowerBase}" Foreground="{DynamicResource TextBrush}"/>
                 <DockPanel Margin="0,0,0,4">
-                    <Button DockPanel.Dock="Right" Content="Cargar ajustes del plan base" Click="BtnLoadDefaults_Click"
+                    <Button DockPanel.Dock="Right" Content="{DynamicResource Str_GameProfLoadDefaults}" Click="BtnLoadDefaults_Click"
                             Style="{StaticResource SecondaryBtn}" Padding="10,5" Margin="8,0,0,0"/>
                     <ComboBox x:Name="CmbPowerBase" DisplayMemberPath="Label" MinHeight="28"/>
                 </DockPanel>
-                <TextBlock Text="El plan base define los límites de CPU, el turbo y el modo de energía. Puedes ajustar las demás opciones abajo."
+                <TextBlock Text="{DynamicResource Str_GameProfBaseDesc}"
                            Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                <Label Content="Ejecutables asignados" Target="{Binding ElementName=TxtExecutables}" Foreground="{DynamicResource TextBrush}"/>
+                <Label Content="{DynamicResource Str_GameProfExesLabel}" Target="{Binding ElementName=TxtExecutables}" Foreground="{DynamicResource TextBrush}"/>
                 <TextBox x:Name="TxtExecutables" AcceptsReturn="True" MaxLength="4000" VerticalScrollBarVisibility="Auto"
                          Height="77" Padding="6"/>
                 <DockPanel Margin="0,5,0,12">
-                    <Button DockPanel.Dock="Right" Content="Añadir .exe…" Click="BtnBrowse_Click" Style="{StaticResource SecondaryBtn}" Padding="10,5" Margin="8,0,0,0"/>
-                    <TextBlock Text="Un nombre de archivo por línea, por ejemplo cs2.exe."
+                    <WrapPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                        <Button Content="{DynamicResource Str_BtnDetectGames}" Click="BtnDetectInstalled_Click" Style="{StaticResource PrimaryBtn}" Padding="10,5" Margin="0,0,6,0"/>
+                        <Button Content="{DynamicResource Str_GameProfAddExe}" Click="BtnBrowse_Click" Style="{StaticResource SecondaryBtn}" Padding="10,5"/>
+                    </WrapPanel>
+                    <TextBlock Text="{DynamicResource Str_GameProfExesHint}"
                                Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </DockPanel>
                 <Border Background="{DynamicResource RowBrush}" BorderBrush="{DynamicResource RowStrokeBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,12">
                     <DockPanel>
                         <CheckBox x:Name="ChkPreferDedicatedGpu" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Margin="12,0,0,0"/>
                         <StackPanel>
-                            <TextBlock Text="Forzar gráfica dedicada (dGPU)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock Text="Configura Alto rendimiento en Windows Graphics (HKCU) para los ejecutables añadidos o al detectarlos en ejecución."
+                            <TextBlock Text="{DynamicResource Str_GameProfDgpuTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="{DynamicResource Str_GameProfDgpuDesc}"
                                        FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <TextBlock Text="Ajustes del perfil" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBlock Text="{DynamicResource Str_GameProfAdjustments}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
                 <ItemsControl x:Name="LstAdjustments">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

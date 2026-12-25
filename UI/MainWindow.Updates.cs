@@ -29,10 +29,11 @@ public partial class MainWindow
         if (StoreDistribution.IsStoreBuild)
         {
             BtnUpdateStatus.Content = $"v{current} · Microsoft Store";
-            BtnUpdateStatus.ToolTip = "Las actualizaciones de esta edición se gestionan automáticamente desde Microsoft Store.";
+            BtnUpdateStatus.ToolTip = LocalizationManager.Get("Str_UpdateStoreNote",
+                "Las actualizaciones de esta edición se gestionan automáticamente desde Microsoft Store.");
             return;
         }
-        BtnUpdateStatus.Content = $"v{current} · Buscar actualización";
+        BtnUpdateStatus.Content = $"v{current} · {LocalizationManager.Get("Str_SearchUpdate", "Buscar actualización")}";
     }
 
     private void RenderUpdateButton(Version current, DateTimeOffset? checkedAtUtc = null)
@@ -44,7 +45,8 @@ public partial class MainWindow
             if (!ReferenceEquals(BtnUpdateStatus.Style, linkStyle))
                 BtnUpdateStatus.Style = linkStyle;
             BtnUpdateStatus.Content = $"v{current.ToString(3)} · Microsoft Store";
-            BtnUpdateStatus.ToolTip = "Las actualizaciones de esta edición se gestionan automáticamente desde Microsoft Store.";
+            BtnUpdateStatus.ToolTip = LocalizationManager.Get("Str_UpdateStoreNote",
+                "Las actualizaciones de esta edición se gestionan automáticamente desde Microsoft Store.");
             return;
         }
         if (_availableUpdate is { } available)
@@ -60,7 +62,7 @@ public partial class MainWindow
             var linkStyle = (Style)FindResource("LinkBtn");
             if (!ReferenceEquals(BtnUpdateStatus.Style, linkStyle))
                 BtnUpdateStatus.Style = linkStyle;
-            BtnUpdateStatus.Content = $"v{current.ToString(3)} · Buscar actualización";
+            BtnUpdateStatus.Content = $"v{current.ToString(3)} · {LocalizationManager.Get("Str_SearchUpdate", "Buscar actualización")}";
             BtnUpdateStatus.ToolTip = checkedAtUtc is DateTimeOffset at
                 ? $"Última comprobación a las {at.ToLocalTime():HH:mm:ss}: al día. Haz clic cuando quieras para volver a buscar en GitHub."
                 : "Comprobar si hay una versión nueva disponible en GitHub.";

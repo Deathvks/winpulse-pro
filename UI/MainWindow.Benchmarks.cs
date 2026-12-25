@@ -32,7 +32,130 @@ namespace WinPulseOptimizer
             CmbBatteryDuration.SelectedItem = _benchmarkResults.BatteryA?.Seconds / 60 ?? 10;
             TxtBatteryScenario.Text = _benchmarkResults.BatteryA?.Scenario ?? "";
             SwPauseAutomationForTests.IsChecked = store.PauseAutomationForBenchmarks;
+            _presentMonPath = store.PresentMonPath;
+            UpdatePresentMonStatusUi(_presentMonPath);
+            BtnInstallPresentMonWinget.Visibility = PerformanceBenchmarks.IsWingetAvailable() ? Visibility.Visible : Visibility.Collapsed;
             RenderBenchmarkResults();
+            _ = AutoDetectPresentMonAsync(savedPath: store.PresentMonPath, silent: true);
+        }
+
+        private void UpdatePresentMonStatusUi(string? path)
+        {
+            if (TxtPresentMonFile == null) return;
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+            {
+                TxtPresentMonFile.Text = string.Format(
+                    LocalizationManager.Get("Str_PresentMonDetectedFormat", "Detectado: {0}"),
+                    Path.GetFileName(path));
+                TxtPresentMonFile.ToolTip = path;
+                TxtPresentMonFile.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+                BtnInstallPresentMonWinget.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                TxtPresentMonFile.Text = PerformanceBenchmarks.IsWingetAvailable()
+                    ? LocalizationManager.Get("Str_PresentMonMissingWinget", "PresentMon 2.x no detectado. Pulsa «Detectar automáticamente» o «Instalar con winget».")
+                    : LocalizationManager.Get("Str_PresentMonMissingManual", "PresentMon 2.x no detectado. Pulsa «Descarga oficial» y luego «Seleccionar PresentMon».");
+                TxtPresentMonFile.ToolTip = null;
+                TxtPresentMonFile.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+                BtnInstallPresentMonWinget.Visibility = PerformanceBenchmarks.IsWingetAvailable() ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void SavePresentMonPath(string? path)
+        {
+            try
+            {
+                var store = HistoryManager.Load();
+                store.PresentMonPath = path;
+                HistoryManager.Save(store);
+            }
+            catch { }
+        }
+
+        private async Task AutoDetectPresentMonAsync(string? savedPath = null, bool silent = false)
+        {
+            if (!silent && BtnAutoDetectPresentMon != null)
+            {
+                BtnAutoDetectPresentMon.IsEnabled = false;
+                TxtPresentMonFile.Text = LocalizationManager.Get("Str_PresentMonSearching", "Buscando PresentMon 2.x en el equipo…");
+            }
+            try
+            {
+                string? detected = await Task.Run(() => PerformanceBenchmarks.FindInstalledPresentMon(savedPath ?? _presentMonPath));
+                if (detected != null)
+                {
+                    _presentMonPath = detected;
+                    SavePresentMonPath(detected);
+                    UpdatePresentMonStatusUi(detected);
+                    if (!silent)
+                        Log($"PresentMon detectado automáticamente: {detected}");
+                }
+                else
+                {
+                    _presentMonPath = null;
+                    UpdatePresentMonStatusUi(null);
+                    if (!silent)
+                        TxtBenchmarkStatus.Text = LocalizationManager.Get("Str_PresentMonNotFound", "No se encontró PresentMon 2.x. Instálalo con winget o desde la descarga oficial.");
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!silent)
+                    TxtBenchmarkStatus.Text = $"No se pudo buscar PresentMon. {ex.Message}";
+            }
+            finally
+            {
+                if (!silent && BtnAutoDetectPresentMon != null)
+                    BtnAutoDetectPresentMon.IsEnabled = true;
+            }
+        }
+
+        private async void BtnAutoDetectPresentMon_Click(object sender, RoutedEventArgs e) =>
+            await AutoDetectPresentMonAsync(silent: false);
+
+        private async void BtnInstallPresentMonWinget_Click(object sender, RoutedEventArgs e)
+        {
+            if (!PerformanceBenchmarks.IsWingetAvailable())
+            {
+                BtnPresentMonDownload_Click(sender, e);
+                return;
+            }
+            if (System.Windows.MessageBox.Show(this,
+                    LocalizationManager.Get("Str_PresentMonInstallConfirm", "Se ejecutará winget para instalar Intel PresentMon (paquete oficial Intel.PresentMon) en este equipo.\n\n¿Continuar?"),
+                    LocalizationManager.Get("Str_PresentMonInstallTitle", "Instalar PresentMon"), MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+                return;
+
+            BtnInstallPresentMonWinget.IsEnabled = false;
+            TxtPresentMonFile.Text = LocalizationManager.Get("Str_PresentMonInstalling", "Instalando Intel PresentMon con winget…");
+            TxtPresentMonFile.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+            try
+            {
+                string winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Microsoft", "WindowsApps", "winget.exe");
+                var start = new ProcessStartInfo(winget)
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = false
+                };
+                foreach (string arg in new[] { "install", "--id", "Intel.PresentMon", "--exact", "--source", "winget", "--accept-package-agreements", "--accept-source-agreements" })
+                    start.ArgumentList.Add(arg);
+
+                using var proc = Process.Start(start) ?? throw new IOException("No se pudo iniciar winget.");
+                await proc.WaitForExitAsync();
+                await AutoDetectPresentMonAsync(silent: false);
+                if (_presentMonPath == null)
+                    TxtBenchmarkStatus.Text = LocalizationManager.Get("Str_PresentMonWingetDoneMissing", "winget terminó, pero no apareció la consola PresentMon 2.x. Usa «Descarga oficial» si prefieres el .exe portátil.");
+            }
+            catch (Exception ex)
+            {
+                TxtBenchmarkStatus.Text = $"No se pudo instalar PresentMon con winget. {ex.Message}";
+                UpdatePresentMonStatusUi(_presentMonPath);
+            }
+            finally
+            {
+                BtnInstallPresentMonWinget.IsEnabled = true;
+            }
         }
 
         private void BenchmarkPause_Changed(object sender, RoutedEventArgs e)
@@ -58,7 +181,8 @@ namespace WinPulseOptimizer
             };
             if (dialog.ShowDialog(this) != true) return;
             _presentMonPath = dialog.FileName;
-            TxtPresentMonFile.Text = Path.GetFileName(_presentMonPath);
+            SavePresentMonPath(_presentMonPath);
+            UpdatePresentMonStatusUi(_presentMonPath);
         }
 
         private void BtnPresentMonDownload_Click(object sender, RoutedEventArgs e)
@@ -268,6 +392,44 @@ namespace WinPulseOptimizer
 
         private void BtnCancelBenchmark_Click(object sender, RoutedEventArgs e) => _benchmarkCancellation?.Cancel();
 
+        private void BtnCopyBenchmarkMarkdown_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedGameComparison is not { } comparison) return;
+            try
+            {
+                string markdown = BenchmarkReportExporter.FormatGameComparisonMarkdown(comparison, LocalizationManager.IsEnglish);
+                System.Windows.Clipboard.SetText(markdown);
+                TxtBenchmarkStatus.Text = LocalizationManager.Get("Str_BenchCopiedSummary", "Resumen Antes vs Después copiado al portapapeles.");
+                Log($"Resumen A/B copiado al portapapeles ({comparison.A.Executable}.exe).");
+            }
+            catch (Exception ex)
+            {
+                TxtBenchmarkStatus.Text = $"No se pudo copiar el resumen. {ex.Message}";
+            }
+        }
+
+        private void BtnExportBenchmarkPng_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedGameComparison is not { } comparison) return;
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = LocalizationManager.Get("Str_BenchExportPng", "Exportar imagen PNG…"),
+                Filter = "PNG (*.png)|*.png",
+                FileName = $"WinPulse-AB-{comparison.A.Executable}-{comparison.A.CapturedAt:yyyyMMdd-HHmm}.png"
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            try
+            {
+                BenchmarkReportExporter.SaveGameComparisonPng(comparison, dialog.FileName, LocalizationManager.IsEnglish);
+                TxtBenchmarkStatus.Text = LocalizationManager.Get("Str_BenchExportedPng", "Imagen PNG guardada correctamente.");
+                Log($"Tarjeta A/B exportada: {dialog.FileName}");
+            }
+            catch (Exception ex)
+            {
+                TxtBenchmarkStatus.Text = $"No se pudo exportar la imagen PNG. {ex.Message}";
+            }
+        }
+
         private static bool Same(string first, string second) => first.Equals(second, StringComparison.OrdinalIgnoreCase);
 
         private static BenchmarkRow Metric(string name, double? a, double? b, int precision = 1, bool compare = true)
@@ -284,6 +446,8 @@ namespace WinPulseOptimizer
             var ga = comparison?.A;
             var gb = comparison?.B;
             BtnNewGameComparison.IsEnabled = ga != null;
+            BtnCopyBenchmarkMarkdown.IsEnabled = ga != null;
+            BtnExportBenchmarkPng.IsEnabled = ga != null;
             BtnGamePassA.IsEnabled = ga == null;
             BtnGamePassB.IsEnabled = ga != null;
             BtnGamePassB.Content = gb == null ? "Medir B" : "Volver a medir B";

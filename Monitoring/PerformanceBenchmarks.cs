@@ -58,6 +58,143 @@ namespace WinPulseOptimizer
     internal static class PerformanceBenchmarks
     {
         private const int GameStartDelay = 5;
+        private static readonly string[] IgnoredPresentMonTokens = ["setup", "install", "unins", "service", "ui", "tray"];
+
+        internal static bool IsConsolePresentMonFileName(string fileName)
+        {
+            string name = Path.GetFileName(fileName);
+            if (!name.StartsWith("PresentMon", StringComparison.OrdinalIgnoreCase) ||
+                !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            string stem = Path.GetFileNameWithoutExtension(name).ToLowerInvariant();
+            return !IgnoredPresentMonTokens.Any(token => stem.Contains(token, StringComparison.Ordinal));
+        }
+
+        internal static string[] BuildPresentMonSearchDirectories(
+            string? pathEnv,
+            string? localAppData,
+            string? programFiles,
+            string? programFilesX86,
+            string? userDownloads,
+            string? appBaseDir = null)
+        {
+            var dirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void Add(string? dir)
+            {
+                if (!string.IsNullOrWhiteSpace(dir)) dirs.Add(dir.Trim());
+            }
+
+            Add(appBaseDir);
+            if (!string.IsNullOrWhiteSpace(localAppData))
+            {
+                Add(Path.Combine(localAppData, "WinPulseOptimizer", "PresentMon"));
+                Add(Path.Combine(localAppData, "Microsoft", "WinGet", "Links"));
+            }
+            if (!string.IsNullOrWhiteSpace(programFiles))
+            {
+                Add(Path.Combine(programFiles, "Intel", "PresentMon"));
+                Add(Path.Combine(programFiles, "PresentMon"));
+            }
+            if (!string.IsNullOrWhiteSpace(programFilesX86))
+            {
+                Add(Path.Combine(programFilesX86, "Intel", "PresentMon"));
+                Add(Path.Combine(programFilesX86, "PresentMon"));
+            }
+            if (!string.IsNullOrWhiteSpace(userDownloads))
+                Add(userDownloads);
+
+            if (!string.IsNullOrWhiteSpace(pathEnv))
+            {
+                foreach (string segment in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+                    Add(segment);
+            }
+            return dirs.ToArray();
+        }
+
+        internal static string? FindInstalledPresentMon(string? savedPath = null)
+        {
+            if (!string.IsNullOrWhiteSpace(savedPath) && File.Exists(savedPath) && IsConsolePresentMonFileName(savedPath))
+                return savedPath;
+
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string downloads = string.IsNullOrWhiteSpace(userProfile) ? "" : Path.Combine(userProfile, "Downloads");
+
+            var dirs = BuildPresentMonSearchDirectories(
+                Environment.GetEnvironmentVariable("PATH"), localApp, pf, pf86, downloads, AppContext.BaseDirectory);
+
+            foreach (string dir in dirs)
+            {
+                string? found = FindConsoleExeInDirectory(dir);
+                if (found != null) return found;
+            }
+
+            if (!string.IsNullOrWhiteSpace(localApp))
+            {
+                string wingetPackages = Path.Combine(localApp, "Microsoft", "WinGet", "Packages");
+                if (Directory.Exists(wingetPackages))
+                {
+                    try
+                    {
+                        foreach (string pkg in Directory.EnumerateDirectories(wingetPackages, "*PresentMon*"))
+                        {
+                            string? found = FindConsoleExeInDirectory(pkg, recurse: true);
+                            if (found != null) return found;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(downloads) && Directory.Exists(downloads))
+            {
+                try
+                {
+                    foreach (string sub in Directory.EnumerateDirectories(downloads, "*PresentMon*"))
+                    {
+                        string? found = FindConsoleExeInDirectory(sub, recurse: true);
+                        if (found != null) return found;
+                    }
+                }
+                catch { }
+            }
+
+            return null;
+        }
+
+        internal static bool IsWingetAvailable()
+        {
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(localApp)) return false;
+            return File.Exists(Path.Combine(localApp, "Microsoft", "WindowsApps", "winget.exe"));
+        }
+
+        private static string? FindConsoleExeInDirectory(string dir, bool recurse = false)
+        {
+            if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) return null;
+            try
+            {
+                var options = new EnumerationOptions
+                {
+                    RecurseSubdirectories = recurse,
+                    IgnoreInaccessible = true,
+                    MaxRecursionDepth = recurse ? 2 : 0
+                };
+                return Directory.EnumerateFiles(dir, "PresentMon*.exe", options)
+                    .Where(IsConsolePresentMonFileName)
+                    .OrderByDescending(path => Path.GetFileName(path).Contains("x64", StringComparison.OrdinalIgnoreCase))
+                    .ThenByDescending(path =>
+                    {
+                        try { return File.GetLastWriteTimeUtc(path); }
+                        catch { return DateTime.MinValue; }
+                    })
+                    .FirstOrDefault();
+            }
+            catch { return null; }
+        }
 
         internal static bool MatchesGameRun(GameMeasurement first, string executable, string scenario, int seconds, bool? onAc) =>
             first.Seconds == seconds && first.OnAc == onAc &&

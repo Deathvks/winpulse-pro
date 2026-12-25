@@ -53,11 +53,15 @@ namespace WinPulseOptimizer
     {
         public string ActiveProfileTag { get; set; } = "";
         public string ThemeMode { get; set; } = "System";
+        public string LanguageMode { get; set; } = "System";
         public bool AutoGameSwitch { get; set; } = true;
         public bool AutoBatteryChill { get; set; } = true;
         public bool AutoGameOnBattery { get; set; }
         public bool AutoForceDedicatedGpu { get; set; }
         public bool AutoCloseAppsOnGame { get; set; }
+        public bool GlobalHotkeysEnabled { get; set; }
+        public Dictionary<string, string>? GlobalHotkeys { get; set; }
+        public string? PresentMonPath { get; set; }
         public bool SmartGameScheduling { get; set; }
         public bool AdaptiveMemoryEnabled { get; set; }
         public List<string> AdaptiveMemoryApps { get; set; } = new();

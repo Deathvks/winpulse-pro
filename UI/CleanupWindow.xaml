@@ -1,27 +1,27 @@
 <Window x:Class="WinPulseOptimizer.CleanupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Limpieza selectiva del sistema" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico"
+        Title="{DynamicResource Str_CleanupTitle}" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico"
         Width="660" Height="560" MinWidth="500" MinHeight="430"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource DisplayFont}">
     <DockPanel Margin="22">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="MANTENIMIENTO SEGURO" Style="{StaticResource SectionKicker}" Margin="0,0,0,4"/>
-            <TextBlock Text="Elige qué quieres limpiar" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <TextBlock Text="Las cachés de shaders GPU están desmarcadas por defecto para evitar tirones al recompilar en juegos."
+            <TextBlock Text="{DynamicResource Str_CleanupKicker}" Style="{StaticResource SectionKicker}" Margin="0,0,0,4"/>
+            <TextBlock Text="{DynamicResource Str_CleanupHeading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{DynamicResource Str_CleanupSub}"
                        FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
             <WrapPanel>
-                <Button Content="Segura (sin shaders)" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Margin="0,0,8,0" Click="BtnPresetSafe_Click"/>
-                <Button Content="Solo sin admin" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Margin="0,0,8,0" Click="BtnPresetNoAdmin_Click"/>
-                <Button Content="Seleccionar todo" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Click="BtnPresetAll_Click"/>
+                <Button Content="{DynamicResource Str_CleanupPresetSafe}" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Margin="0,0,8,0" Click="BtnPresetSafe_Click"/>
+                <Button Content="{DynamicResource Str_CleanupPresetNoAdmin}" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Margin="0,0,8,0" Click="BtnPresetNoAdmin_Click"/>
+                <Button Content="{DynamicResource Str_SelectAll}" Style="{StaticResource SecondaryBtn}" Padding="10,5" FontSize="12" Click="BtnPresetAll_Click"/>
             </WrapPanel>
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
             <WrapPanel DockPanel.Dock="Right" Margin="12,0,0,0">
-                <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0"/>
-                <Button x:Name="BtnConfirmCleanup" Content="Limpiar ahora" IsDefault="True"
+                <Button Content="{DynamicResource Str_Cancel}" IsCancel="True" Style="{StaticResource SecondaryBtn}" Margin="0,0,8,0"/>
+                <Button x:Name="BtnConfirmCleanup" Content="{DynamicResource Str_CleanupConfirm}" IsDefault="True"
                         Style="{StaticResource PrimaryBtn}" Click="BtnConfirmCleanup_Click"/>
             </WrapPanel>
             <TextBlock x:Name="TxtCleanupSummary" Foreground="{DynamicResource MutedBrush}" FontSize="12"
@@ -35,8 +35,8 @@
                         <DockPanel>
                             <CheckBox x:Name="ChkUserTemp" IsChecked="True" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
-                                <TextBlock Text="Archivos temporales de usuario (%TEMP%)" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                <TextBlock Text="Seguro para juegos. Elimina archivos residuales que no estén en uso." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupUserTemp}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupUserTempDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -46,10 +46,10 @@
                             <CheckBox x:Name="ChkWindowsTemp" IsChecked="True" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
                                 <WrapPanel>
-                                    <TextBlock Text="Temporales de Windows (Windows\Temp)" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                    <TextBlock Text="  · Requiere administrador" FontSize="11" Foreground="{DynamicResource QuietBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource Str_CleanupWinTemp}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_CleanupAdminTag}" FontSize="11" Foreground="{DynamicResource QuietBrush}" VerticalAlignment="Center"/>
                                 </WrapPanel>
-                                <TextBlock Text="Si cancelas el aviso de administrador, WinPulse completará igualmente el resto de opciones marcadas." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupWinTempDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -58,8 +58,8 @@
                         <DockPanel>
                             <CheckBox x:Name="ChkDnsCache" IsChecked="True" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
-                                <TextBlock Text="Vaciar caché DNS (ipconfig /flushdns)" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                <TextBlock Text="Renueva las direcciones guardadas en red si alguna web o servidor dejó de resolver correctamente." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupDns}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupDnsDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -68,8 +68,8 @@
                         <DockPanel>
                             <CheckBox x:Name="ChkRecycleBin" IsChecked="False" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
-                                <TextBlock Text="Vaciar Papelera de reciclaje" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                <TextBlock Text="Borra de forma definitiva los archivos que tengas en la Papelera." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupRecycle}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupRecycleDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -79,10 +79,10 @@
                             <CheckBox x:Name="ChkShaderCaches" IsChecked="False" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
                                 <WrapPanel>
-                                    <TextBlock Text="Cachés de shaders GPU (D3DSCache, NVIDIA, AMD)" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                    <TextBlock Text="  · Opcional (juegos)" FontSize="11" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource Str_CleanupShaders}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_CleanupOptionalGamesTag}" FontSize="11" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </WrapPanel>
-                                <TextBlock Text="Solo márcalo si sufres fallos gráficos o tras actualizar drivers: borrarlo puede causar tirones mientras los juegos recompilan shaders." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupShadersDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -91,8 +91,8 @@
                         <DockPanel>
                             <CheckBox x:Name="ChkTrimRam" IsChecked="False" VerticalAlignment="Top" Margin="0,2,10,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
                             <StackPanel>
-                                <TextBlock Text="Liberar memoria RAM residente al terminar" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
-                                <TextBlock Text="Ejecuta EmptyWorkingSet global. Útil para uso general si falta RAM; antes de jugar es mejor «Auto-cerrar 2.º plano»." FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupTrimRam}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="{DynamicResource Str_CleanupTrimRamDesc}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>

@@ -1,7 +1,7 @@
 <Window x:Class="WinPulseOptimizer.SettingStatusWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Estado de los ajustes" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="920" Height="610" MinWidth="640" MinHeight="390"
+        Title="{DynamicResource Str_SettingStatusTitle}" Icon="/WinPulseOptimizer;component/Assets/WinPulse.ico" Width="920" Height="610" MinWidth="640" MinHeight="390"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable Text, Segoe UI">
     <Window.Resources>
@@ -17,14 +17,14 @@
             <WrapPanel Margin="0,0,0,8">
                 <ComboBox x:Name="CmbStatusFilter" Width="190" AutomationProperties.Name="Filtrar por estado"
                           DisplayMemberPath="Label" SelectionChanged="StatusFilter_Changed" Margin="0,0,8,0"/>
-                <Button x:Name="BtnRefreshStatus" Content="Volver a comprobar" Style="{StaticResource SecondaryBtn}" Click="RefreshStatus_Click"/>
+                <Button x:Name="BtnRefreshStatus" Content="{DynamicResource Str_Recheck}" Style="{StaticResource SecondaryBtn}" Click="RefreshStatus_Click"/>
             </WrapPanel>
             <TextBlock x:Name="TxtStatusSummary" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <Button DockPanel.Dock="Right" Content="Cerrar" Style="{StaticResource SecondaryBtn}" Click="CloseStatus_Click" Margin="12,0,0,0"/>
-            <TextBlock Text="Solicitado muestra el último valor pedido por WinPulse. Verificado indica que coincide con la lectura de Windows."
+            <Button DockPanel.Dock="Right" Content="{DynamicResource Str_Close}" Style="{StaticResource SecondaryBtn}" Click="CloseStatus_Click" Margin="12,0,0,0"/>
+            <TextBlock Text="{DynamicResource Str_SettingStatusNote}"
                        Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
         <DataGrid x:Name="GridSettingsStatus" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
@@ -52,10 +52,10 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Ajuste" Binding="{Binding Name}" Width="1.4*" ElementStyle="{StaticResource ValueCell}"/>
-                <DataGridTextColumn Header="Solicitado" Binding="{Binding Requested}" Width="*" ElementStyle="{StaticResource ValueCell}"/>
-                <DataGridTextColumn Header="Valor de Windows" Binding="{Binding Actual}" Width="1.1*" ElementStyle="{StaticResource ValueCell}"/>
-                <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="1.1*" ElementStyle="{StaticResource ValueCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColSetting}" Binding="{Binding Name}" Width="1.4*" ElementStyle="{StaticResource ValueCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColRequested}" Binding="{Binding Requested}" Width="*" ElementStyle="{StaticResource ValueCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColWinValue}" Binding="{Binding Actual}" Width="1.1*" ElementStyle="{StaticResource ValueCell}"/>
+                <DataGridTextColumn Header="{DynamicResource Str_ColStatus}" Binding="{Binding Status}" Width="1.1*" ElementStyle="{StaticResource ValueCell}"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

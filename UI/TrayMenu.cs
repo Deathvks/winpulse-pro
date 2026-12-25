@@ -29,15 +29,18 @@ internal sealed class TrayMenu : ContextMenuStrip
     private readonly List<(ToolStripMenuItem Item, string Glyph, string ColorKey)> _commandIcons = new();
     private readonly ToolStripLabel _brand;
     private readonly ToolStripLabel _status;
+    private readonly ToolStripMenuItem _openItem;
     private readonly ToolStripMenuItem _gaming;
     private readonly ToolStripMenuItem _study;
     private readonly ToolStripMenuItem _chill;
+    private readonly ToolStripMenuItem _autoCloseApps;
     private readonly ToolStripMenuItem _memory;
     private readonly ToolStripMenuItem _exit;
     private ToolStripRenderer _themedRenderer = null!;
     private readonly ToolStripRenderer _highContrast = new ToolStripSystemRenderer();
 
-    internal TrayMenu(Icon icon, Action open, Action gaming, Action study, Action chill, Action memory, Action exit)
+    internal TrayMenu(Icon icon, Action open, Action gaming, Action study, Action chill,
+        Action autoCloseApps, Action memory, Action exit)
     {
         Padding = new Padding(10, 10, 10, 10);
         MinimumSize = new Size(310, 0);
@@ -61,19 +64,32 @@ internal sealed class TrayMenu : ContextMenuStrip
             Margin = new Padding(4, 0, 4, 4),
             TextAlign = ContentAlignment.MiddleLeft
         };
-        var openItem = Command("Abrir WinPulse Pro", "OpenGlyph", open);
-        openItem.Font = emphasis;
-        _gaming = Command("Jugar (Máximo rendimiento)", "GameGlyph", gaming);
-        _study = Command("Estudiar / Trabajar", "StudyGlyph", study);
-        _chill = Command("Estar Chill", "QuietGlyph", chill);
-        _memory = Command("Liberar RAM ahora", "MemoryGlyph", memory);
-        _exit = Command("Salir por completo", "PowerGlyph", exit, "DangerBrush");
+        _openItem = Command(LocalizationManager.Get("Str_TrayOpen", "Abrir WinPulse Pro"), "OpenGlyph", open);
+        _openItem.Font = emphasis;
+        _gaming = Command(LocalizationManager.Get("Str_TrayGame", "Jugar (Máximo rendimiento)"), "GameGlyph", gaming);
+        _study = Command(LocalizationManager.Get("Str_TrayStudy", "Estudiar / Trabajar"), "StudyGlyph", study);
+        _chill = Command(LocalizationManager.Get("Str_TrayChill", "Estar Chill"), "QuietGlyph", chill);
+        _autoCloseApps = Command(LocalizationManager.Get("Str_TrayAutoClose", "Auto-cerrar 2.º plano"), "TasksGlyph", autoCloseApps);
+        _memory = Command(LocalizationManager.Get("Str_TrayFreeRam", "Liberar RAM ahora"), "MemoryGlyph", memory);
+        _exit = Command(LocalizationManager.Get("Str_TrayQuit", "Salir por completo"), "PowerGlyph", exit, "DangerBrush");
 
-        Items.AddRange([_brand, _status, Separator(), openItem, Separator(),
-            _gaming, _study, _chill, Separator(), _memory, _exit]);
+        Items.AddRange([_brand, _status, Separator(), _openItem, Separator(),
+            _gaming, _study, _chill, Separator(), _autoCloseApps, _memory, _exit]);
         ApplyThemeColors();
         ThemeManager.ThemeApplied += OnThemeApplied;
+        LocalizationManager.LanguageApplied += OnLanguageApplied;
         UpdateState("Plan de Windows", "", busy: false, canExit: true);
+    }
+
+    private void OnLanguageApplied()
+    {
+        _openItem.Text = LocalizationManager.Get("Str_TrayOpen", "Abrir WinPulse Pro");
+        _gaming.Text = LocalizationManager.Get("Str_TrayGame", "Jugar (Máximo rendimiento)");
+        _study.Text = LocalizationManager.Get("Str_TrayStudy", "Estudiar / Trabajar");
+        _chill.Text = LocalizationManager.Get("Str_TrayChill", "Estar Chill");
+        _autoCloseApps.Text = LocalizationManager.Get("Str_TrayAutoClose", "Auto-cerrar 2.º plano");
+        _memory.Text = LocalizationManager.Get("Str_TrayFreeRam", "Liberar RAM ahora");
+        _exit.Text = LocalizationManager.Get("Str_TrayQuit", "Salir por completo");
     }
 
     private void OnThemeApplied() => ApplyThemeColors();
@@ -111,7 +127,7 @@ internal sealed class TrayMenu : ContextMenuStrip
         _gaming.Checked = !pendingReapply && tag == "JUGAR";
         _study.Checked = !pendingReapply && tag == "ESTUDIAR";
         _chill.Checked = !pendingReapply && tag == "CHILL";
-        _gaming.Enabled = _study.Enabled = _chill.Enabled = _memory.Enabled = !busy;
+        _gaming.Enabled = _study.Enabled = _chill.Enabled = _autoCloseApps.Enabled = _memory.Enabled = !busy;
         _exit.Enabled = canExit;
     }
 
@@ -166,6 +182,7 @@ internal sealed class TrayMenu : ContextMenuStrip
         base.Dispose(disposing);
         if (!disposing) return;
         ThemeManager.ThemeApplied -= OnThemeApplied;
+        LocalizationManager.LanguageApplied -= OnLanguageApplied;
         foreach (var asset in _iconAssets) asset.Dispose();
         _iconAssets.Clear();
         foreach (var asset in _assets) asset.Dispose();

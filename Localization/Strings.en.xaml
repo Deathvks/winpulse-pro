@@ -1,0 +1,409 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Common -->
+    <sys:String x:Key="Str_Cancel">Cancel</sys:String>
+    <sys:String x:Key="Str_Close">Close</sys:String>
+    <sys:String x:Key="Str_Refresh">Refresh</sys:String>
+    <sys:String x:Key="Str_Remove">Remove</sys:String>
+    <sys:String x:Key="Str_Disabled">Disabled</sys:String>
+    <sys:String x:Key="Str_Disable">Disable</sys:String>
+    <sys:String x:Key="Str_Detect">Detect</sys:String>
+    <sys:String x:Key="Str_SelectAll">Select all</sys:String>
+    <sys:String x:Key="Str_SelectNone">Clear all</sys:String>
+    <sys:String x:Key="Str_BtnClose">Close</sys:String>
+    <sys:String x:Key="Str_BtnNew">New</sys:String>
+    <sys:String x:Key="Str_BtnEdit">Edit</sys:String>
+    <sys:String x:Key="Str_BtnDelete">Delete</sys:String>
+
+    <!-- Header & Controls -->
+    <sys:String x:Key="Str_BtnLog">Log</sys:String>
+    <sys:String x:Key="Str_BtnPrivacy">Privacy</sys:String>
+    <sys:String x:Key="Str_BtnExit">Exit</sys:String>
+    <sys:String x:Key="Str_ThemeSystem">Theme: System</sys:String>
+    <sys:String x:Key="Str_ThemeDark">Theme: Dark</sys:String>
+    <sys:String x:Key="Str_ThemeLight">Theme: Light</sys:String>
+    <sys:String x:Key="Str_LangSystem">Language: System</sys:String>
+    <sys:String x:Key="Str_LangEs">Español</sys:String>
+    <sys:String x:Key="Str_LangEn">English</sys:String>
+    <sys:String x:Key="Str_SearchUpdate">Check for updates</sys:String>
+    <sys:String x:Key="Str_UpdateStoreNote">Updates for this edition are managed automatically by Microsoft Store.</sys:String>
+    <sys:String x:Key="Str_DetectingPc">Detecting system...</sys:String>
+    <sys:String x:Key="Str_BusyApplying">Applying…</sys:String>
+    <sys:String x:Key="Str_PowerPlugged">Plugged in</sys:String>
+
+    <!-- Profile bar -->
+    <sys:String x:Key="Str_ProfileGame">Gaming (Max)</sys:String>
+    <sys:String x:Key="Str_ProfileStudy">Study / Work</sys:String>
+    <sys:String x:Key="Str_ProfileChill">Chill</sys:String>
+    <sys:String x:Key="Str_ProfileFactory">Factory</sys:String>
+    <sys:String x:Key="Str_ActivePlanLabel">ACTIVE PLAN:</sys:String>
+    <sys:String x:Key="Str_ActiveDetecting">DETECTING...</sys:String>
+    <sys:String x:Key="Str_ActiveChecking">Checking system...</sys:String>
+    <sys:String x:Key="Str_WhatChanges">What changes?</sys:String>
+    <sys:String x:Key="Str_GuideGame">CPU 5–100%, aggressive boost, Game Mode, HAGS, unparked cores, MMCSS/network/USB priority, pauses heavy services.</sys:String>
+    <sys:String x:Key="Str_GuideStudy">CPU 5–100%, Balanced mode, resumes paused services, keeps Game Mode, HAGS, windowed optimizations, foreground priority and TCP tweak.</sys:String>
+    <sys:String x:Key="Str_GuideChill">Power saving: max CPU 80% plugged / 70% battery, Power Efficiency mode, blocks background apps, resumes paused services.</sys:String>
+    <sys:String x:Key="Str_GuideFactory">Windows defaults: Balanced plan, CPU 5–100%, no background app blocking or aggressive tweaks.</sys:String>
+
+    <!-- Navigation tabs -->
+    <sys:String x:Key="Str_TabHome">Home &amp; Power</sys:String>
+    <sys:String x:Key="Str_TabFps">FPS, GPU &amp; CPU</sys:String>
+    <sys:String x:Key="Str_TabProcesses">Processes &amp; RAM</sys:String>
+    <sys:String x:Key="Str_TabNetwork">Network &amp; Mouse</sys:String>
+    <sys:String x:Key="Str_TabHistory">History</sys:String>
+    <sys:String x:Key="Str_TabBenchmarks">A/B Tests</sys:String>
+
+    <!-- Home & Power -->
+    <sys:String x:Key="Str_MaintKicker">MEMORY &amp; CLEANUP</sys:String>
+    <sys:String x:Key="Str_MaintTitle">· Prep RAM for gaming or run safe cleanup</sys:String>
+    <sys:String x:Key="Str_MaintHintDefault">Before gaming, use “Auto-close background” (1-click close of minimized +50 MB apps without deleting shaders) or “Choose apps…”.</sys:String>
+    <sys:String x:Key="Str_BtnAutoClose">Auto-close background</sys:String>
+    <sys:String x:Key="Str_BtnPickApps">Choose apps…</sys:String>
+    <sys:String x:Key="Str_BtnTrimRam">Trim RAM only</sys:String>
+    <sys:String x:Key="Str_BtnCleanSystem">Clean system…</sys:String>
+    <sys:String x:Key="Str_PlanRecKicker">RECOMMENDED FOR YOUR SELECTED PLAN</sys:String>
+    <sys:String x:Key="Str_PlanRecLoading">Analyzing recommended settings for your active plan...</sys:String>
+    <sys:String x:Key="Str_BtnRevertExtras">Revert extras</sys:String>
+    <sys:String x:Key="Str_BtnApplyRecommended">Apply recommended</sys:String>
+    <sys:String x:Key="Str_MetricNowKicker">RIGHT NOW</sys:String>
+    <sys:String x:Key="Str_MetricRefKicker">BASELINE SNAPSHOT</sys:String>
+    <sys:String x:Key="Str_MetricStateKicker">STARTUP STATE</sys:String>
+    <sys:String x:Key="Str_Querying">Checking…</sys:String>
+    <sys:String x:Key="Str_LiveProcsPlaceholder">Live processes: --</sys:String>
+    <sys:String x:Key="Str_BeforeEmpty">Not captured</sys:String>
+    <sys:String x:Key="Str_BeforeSub">Measured on launch and before switching profiles</sys:String>
+    <sys:String x:Key="Str_ReadingActivePlan">Reading active plan…</sys:String>
+    <sys:String x:Key="Str_BtnSaveSnapshot">Save snapshot</sys:String>
+    <sys:String x:Key="Str_BtnLatestReport">View latest profile report</sys:String>
+    <sys:String x:Key="Str_BtnSettingStatus">Settings status</sys:String>
+
+    <!-- Automation & Startup -->
+    <sys:String x:Key="Str_AutoKicker">PROFILE AUTOMATION</sys:String>
+    <sys:String x:Key="Str_AutoSubtitle">Automatically switch profiles when launching games or unplugging power.</sys:String>
+    <sys:String x:Key="Str_AutoStatusActive">Watcher active</sys:String>
+    <sys:String x:Key="Str_AutoGameTitle">Auto-switch when a game is detected</sys:String>
+    <sys:String x:Key="Str_AutoGameDesc">Detects the profile assigned to the game. WinPulse notifies you when approval is needed to switch or restore the previous profile.</sys:String>
+    <sys:String x:Key="Str_AutoCloseGameTitle">Auto-close minimized apps when launching a game (Game Booster)</sys:String>
+    <sys:String x:Key="Str_AutoCloseGameDesc">When a new game starts, automatically closes minimized apps (+50 MB) while respecting exclusions, audio, launchers and unsaved work. Shader caches are preserved.</sys:String>
+    <sys:String x:Key="Str_AutoBatteryTitle">Auto-switch to “Chill” when unplugging the charger</sys:String>
+    <sys:String x:Key="Str_AutoBatteryDesc">Activates Chill on battery. Reconnecting power restores the previous profile; if a game is running, game rules take priority.</sys:String>
+    <sys:String x:Key="Str_AutoGameBatteryTitle">Allow automatic game profiles on battery</sys:String>
+    <sys:String x:Key="Str_AutoGameBatteryDesc">When enabled, the game profile overrides Chill while you are playing.</sys:String>
+    <sys:String x:Key="Str_GameRulesHeader">Executable detection rules</sys:String>
+    <sys:String x:Key="Str_GameRulesHint">Enter one executable per line, e.g. game.exe. Exclusions take priority.</sys:String>
+    <sys:String x:Key="Str_IncludeExes">Include executables</sys:String>
+    <sys:String x:Key="Str_ExcludeExes">Exclude executables</sys:String>
+    <sys:String x:Key="Str_SaveRules">Save rules</sys:String>
+
+    <sys:String x:Key="Str_GameProfilesKicker">PER-GAME PROFILES</sys:String>
+    <sys:String x:Key="Str_GameProfilesSub">Save a specific power plan and tweaks per executable. Requires game detection enabled.</sys:String>
+    <sys:String x:Key="Str_ExportProfiles">Export profiles…</sys:String>
+    <sys:String x:Key="Str_ImportProfiles">Import profiles…</sys:String>
+
+    <sys:String x:Key="Str_StartupKicker">WINPULSE STARTUP</sys:String>
+    <sys:String x:Key="Str_StartWithWinTitle">Start minimized in the system tray when Windows starts</sys:String>
+    <sys:String x:Key="Str_StartWithWinDesc">Windows asks for administrator permission when toggling this option. On sign-in, WinPulse launches minimized with standard privileges.</sys:String>
+    <sys:String x:Key="Str_HotkeysTitle">Global keyboard shortcuts (works while minimized)</sys:String>
+    <sys:String x:Key="Str_HotkeysDesc">Open “Customize shortcuts” to pick your preferred key combinations and avoid conflicts with other apps.</sys:String>
+    <sys:String x:Key="Str_HotkeysCustomize">Customize shortcuts</sys:String>
+    <sys:String x:Key="Str_HotkeysCaptureHint">Click a box and press a combination using Ctrl, Alt, Shift, or Win (Esc cancels).</sys:String>
+    <sys:String x:Key="Str_HotkeyActionGameStudy">Toggle Gaming / Study</sys:String>
+    <sys:String x:Key="Str_HotkeyActionAutoClose">Auto-close background</sys:String>
+    <sys:String x:Key="Str_HotkeyActionToggleWindow">Show or hide WinPulse</sys:String>
+    <sys:String x:Key="Str_HotkeysReset">Reset to defaults</sys:String>
+    <sys:String x:Key="Str_HotkeysSaveError">Could not save hotkey settings.</sys:String>
+    <sys:String x:Key="Str_HotkeysNeedModifier">Press at least one modifier key (Ctrl, Alt, Shift, or Win) together with another key.</sys:String>
+    <sys:String x:Key="Str_HotkeysDuplicate">Duplicate shortcut: {0}. Choose a different key.</sys:String>
+    <sys:String x:Key="Str_HotkeysActiveFormat">Active: {0}</sys:String>
+    <sys:String x:Key="Str_HotkeysConflictFormat">In use by another app: {0}</sys:String>
+    <sys:String x:Key="Str_HotkeysLogDisabled">Global keyboard shortcuts disabled.</sys:String>
+    <sys:String x:Key="Str_HotkeysLogEnabled">Global hotkeys active: {0}.</sys:String>
+    <sys:String x:Key="Str_HotkeysLogConflict">Some global hotkeys could not be registered because another app is using them: {0}.</sys:String>
+    <sys:String x:Key="Str_HotkeyBalloonGame">Switching to Gaming (Max)…</sys:String>
+    <sys:String x:Key="Str_HotkeyBalloonStudy">Switching to Study / Work…</sys:String>
+    <sys:String x:Key="Str_HotkeyProfileNote">Triggered via global shortcut ({0}).</sys:String>
+    <sys:String x:Key="Str_HotkeyLogGame">Shortcut: Switched to Gaming</sys:String>
+    <sys:String x:Key="Str_HotkeyLogStudy">Shortcut: Switched to Study / Work</sys:String>
+
+    <sys:String x:Key="Str_BackupKicker">BACKUP</sys:String>
+    <sys:String x:Key="Str_RestorePointTitle">Windows Restore Point</sys:String>
+    <sys:String x:Key="Str_RestorePointDesc">Enables System Protection on the Windows drive and verifies that the restore point was created.</sys:String>
+    <sys:String x:Key="Str_BtnBackup">Create Restore Point</sys:String>
+    <sys:String x:Key="Str_SettingsBackupTitle">WinPulse settings backup (1-click)</sys:String>
+    <sys:String x:Key="Str_SettingsBackupDesc">Export or import your preferences, theme, language, global shortcuts, exclusions, and per-game profiles as a JSON file.</sys:String>
+    <sys:String x:Key="Str_BtnExportSettings">Export settings…</sys:String>
+    <sys:String x:Key="Str_BtnImportSettings">Import settings…</sys:String>
+    <sys:String x:Key="Str_BenchCopyMarkdown">Copy summary (Markdown)</sys:String>
+    <sys:String x:Key="Str_BenchExportPng">Export PNG image…</sys:String>
+    <sys:String x:Key="Str_BenchCopiedSummary">Before vs After summary copied to clipboard.</sys:String>
+    <sys:String x:Key="Str_BenchExportedPng">PNG image saved successfully.</sys:String>
+    <sys:String x:Key="Str_SettingsExported">Settings exported successfully.</sys:String>
+    <sys:String x:Key="Str_SettingsImported">Settings imported and applied.</sys:String>
+    <sys:String x:Key="Str_SettingsImportConfirm">Your local preferences, global shortcuts, exclusions, and per-game profiles will be replaced by the selected file.&#10;&#10;Continue?</sys:String>
+
+    <sys:String x:Key="Str_PowerPlansKicker">WINDOWS POWER PLAN &amp; ADVANCED SETTINGS</sys:String>
+    <sys:String x:Key="Str_BtnRefreshData">Refresh data</sys:String>
+    <sys:String x:Key="Str_BtnApplyPlan">Apply plan</sys:String>
+    <sys:String x:Key="Str_ChangePowerPlanTitle">Change Windows power plan</sys:String>
+    <sys:String x:Key="Str_ChangePowerPlanDesc">Manually choose among the power plans available on this PC (when unlocked by policy, each WinPulse profile also picks the best match).</sys:String>
+    <sys:String x:Key="Str_PwrDisk">1. Hard disk (Turn off disk after)</sys:String>
+    <sys:String x:Key="Str_PwrBg">2. Desktop background</sys:String>
+    <sys:String x:Key="Str_PwrSleep">3. Put computer to sleep after</sys:String>
+    <sys:String x:Key="Str_PwrPcie">4. PCI Express (Link power saving)</sys:String>
+    <sys:String x:Key="Str_PwrProc">5. Processor power management</sys:String>
+    <sys:String x:Key="Str_PwrBoost">Processor boost mode</sys:String>
+    <sys:String x:Key="Str_PwrDisplay">6. Display (Turn off display after)</sys:String>
+    <sys:String x:Key="Str_PwrBattery">Battery (warning levels)</sys:String>
+    <sys:String x:Key="Str_PwrOverlay">Windows power mode</sys:String>
+
+    <!-- Tab 1: FPS, GPU & CPU -->
+    <sys:String x:Key="Str_GpuScreenKicker">GRAPHICS &amp; DISPLAY</sys:String>
+    <sys:String x:Key="Str_GpuScreenSub">GPU acceleration, Game Mode and windowed frame latency tweaks.</sys:String>
+    <sys:String x:Key="Str_GameModeTitle">Windows Game Mode (Smart core scheduling)</sys:String>
+    <sys:String x:Key="Str_GameModeDesc">Dedicates the strongest CPU cores to your game and leaves background tasks on efficiency cores.</sys:String>
+    <sys:String x:Key="Str_HagsTitle">Hardware-Accelerated GPU Scheduling (HAGS)</sys:String>
+    <sys:String x:Key="Str_HagsDesc">Offloads part of GPU scheduling to hardware when supported by your driver.</sys:String>
+    <sys:String x:Key="Str_WindowedOptTitle">Optimizations for Windowed Games</sys:String>
+    <sys:String x:Key="Str_WindowedOptDesc">Reduces display latency when playing in borderless windowed mode instead of exclusive fullscreen.</sys:String>
+    <sys:String x:Key="Str_CpuPrioKicker">CPU &amp; PRIORITY</sys:String>
+    <sys:String x:Key="Str_CpuPrioSub">Frame-time stability, unparked cores on AC power, and multimedia priority.</sys:String>
+    <sys:String x:Key="Str_TimerTitle">High-Precision Timer (steadier FPS)</sys:String>
+    <sys:String x:Key="Str_TimerDesc">Helps reduce micro-stutter by increasing Windows timer resolution to 0.5 ms during games.</sys:String>
+    <sys:String x:Key="Str_CoreParkTitle">Keep all CPU cores unparked (Plugged in only)</sys:String>
+    <sys:String x:Key="Str_CoreParkDesc">Prevents micro-stutters caused by waking parked cores while plugged into AC power.</sys:String>
+    <sys:String x:Key="Str_MmcssTitle">High GPU &amp; CPU priority for games (MMCSS)</sys:String>
+    <sys:String x:Key="Str_MmcssDesc">Prioritizes your active game over background applications while playing.</sys:String>
+    <sys:String x:Key="Str_SmartPrioTitle">Smart CPU scheduling while gaming (no UAC)</sys:String>
+    <sys:String x:Key="Str_SmartPrioDesc">Raises the active game priority (Above Normal) and applies Efficiency mode (EcoQoS) to heavy minimized apps until you close or switch away.</sys:String>
+    <sys:String x:Key="Str_ProtectBgHeader">Protect background apps (EcoQoS &amp; adaptive RAM)</sys:String>
+    <sys:String x:Key="Str_ProtectBgHint">One executable per line (e.g. spotify.exe). OBS, Discord, TeamSpeak, Voicemeeter and NVIDIA Broadcast are already protected by default.</sys:String>
+    <sys:String x:Key="Str_SaveExclusions">Save exclusions</sys:String>
+    <sys:String x:Key="Str_DgpuKicker">DEDICATED GPU PER GAME (DGPU)</sys:String>
+    <sys:String x:Key="Str_DgpuSub">Sets “High performance” in Windows Graphics (HKCU, no UAC) so games avoid using the integrated GPU.</sys:String>
+    <sys:String x:Key="Str_AutoDgpuTitle">Automatically assign dedicated GPU when detecting games</sys:String>
+    <sys:String x:Key="Str_AutoDgpuDesc">When the watcher detects an included game, it registers High performance for its next launch.</sys:String>
+    <sys:String x:Key="Str_BtnDetectGames">Detect installed…</sys:String>
+    <sys:String x:Key="Str_BtnAddGameExe">Add game (.exe)…</sys:String>
+    <sys:String x:Key="Str_BtnRefreshList">Refresh list</sys:String>
+    <sys:String x:Key="Str_NoDgpuGames">No games are configured with a dGPU preference.</sys:String>
+
+    <!-- Tab 2: Processes & RAM -->
+    <sys:String x:Key="Str_BgPrioKicker">BACKGROUND &amp; PRIORITY</sys:String>
+    <sys:String x:Key="Str_BgPrioSub">Reduce unnecessary load from services, hidden capture, and background apps.</sys:String>
+    <sys:String x:Key="Str_SuspendSvcTitle">Pause Heavy Windows Services while gaming</sys:String>
+    <sys:String x:Key="Str_SuspendSvcDesc">Temporarily pauses supported services. When leaving Gaming mode, WinPulse tries to resume every service it paused.</sys:String>
+    <sys:String x:Key="Str_FgPrioTitle">Give more power to the foreground window</sys:String>
+    <sys:String x:Key="Str_FgPrioDesc">Prioritizes the app on screen over minimized programs.</sys:String>
+    <sys:String x:Key="Str_GameDvrTitle">Disable Background Screen Recording (Game DVR)</sys:String>
+    <sys:String x:Key="Str_GameDvrDesc">Prevents Windows from recording video in the background and consuming GPU memory.</sys:String>
+    <sys:String x:Key="Str_BgAppsTitle">Block Windows Background Apps</sys:String>
+    <sys:String x:Key="Str_BgAppsDesc">Prevents unused apps from consuming RAM in the background.</sys:String>
+    <sys:String x:Key="Str_FastUiTitle">Instant menus &amp; window animations (no UAC)</sys:String>
+    <sys:String x:Key="Str_FastUiDesc">Reduces menu delay (400 → 20 ms) and turns off slow open/minimize animations so Windows feels snappier.</sys:String>
+    <sys:String x:Key="Str_TransparencyTitle">Disable Windows transparency effects (no UAC)</sys:String>
+    <sys:String x:Key="Str_TransparencyDesc">Disables Acrylic/Mica transparency on the taskbar and menus (EnableTransparency = 0) to lighten DWM load and save VRAM.</sys:String>
+    <sys:String x:Key="Str_AdaptiveMemKicker">ADAPTIVE MEMORY OPTIMIZATION</sys:String>
+    <sys:String x:Key="Str_AdaptiveMemSub">Frees memory from minimized, idle apps only when RAM runs low.</sys:String>
+    <sys:String x:Key="Str_AdaptiveMemCheck">Automatically trim when memory runs low</sys:String>
+    <sys:String x:Key="Str_AdaptiveMemDesc">Works with any profile. If RAM remains low, WinPulse may trim a minimized idle app. The app stays open and may respond slower when restored.</sys:String>
+    <sys:String x:Key="Str_DiagKicker">LIVE RESOURCE DIAGNOSTICS</sys:String>
+    <sys:String x:Key="Str_DiagTitle">What is using resources right now?</sys:String>
+    <sys:String x:Key="Str_Measure6s">Measure 6 s</sys:String>
+    <sys:String x:Key="Str_DiagDefault">Measures which apps use resources while you game or work.</sys:String>
+    <sys:String x:Key="Str_ColProcess">Process</sys:String>
+    <sys:String x:Key="Str_ColCpuAvg">Avg CPU</sys:String>
+    <sys:String x:Key="Str_ColRamEnd">End RAM</sys:String>
+    <sys:String x:Key="Str_ColIoAvg">Avg I/O</sys:String>
+    <sys:String x:Key="Str_OpenResMon">Open Resource Monitor</sys:String>
+    <sys:String x:Key="Str_IoNote">I/O includes files, network, and devices. To inspect disk-only usage, open the Disk tab in Windows Resource Monitor.</sys:String>
+    <sys:String x:Key="Str_TopProcsKicker">RAM BY PROCESS</sys:String>
+    <sys:String x:Key="Str_TopProcsTitle">Programs using the most RAM right now</sys:String>
+    <sys:String x:Key="Str_FreeRamNow">Free RAM Now</sys:String>
+    <sys:String x:Key="Str_StartupAppsKicker">WINDOWS STARTUP APPS</sys:String>
+    <sys:String x:Key="Str_StartupAppsSub">Disable items you do not need to boot faster with more free RAM.</sys:String>
+    <sys:String x:Key="Str_RefreshStartup">Refresh Startup</sys:String>
+
+    <!-- Tab 3: Network & Mouse -->
+    <sys:String x:Key="Str_NetPortsKicker">NETWORK &amp; PORT SETTINGS</sys:String>
+    <sys:String x:Key="Str_NetPortsSub">Optimizes TCP responsiveness and prevents USB/GPU power cutbacks.</sys:String>
+    <sys:String x:Key="Str_NagleTitle">TCP latency tuning</sys:String>
+    <sys:String x:Key="Str_NagleDesc">Adjusts Nagle and TCP acknowledgment parameters. You can measure the result below.</sys:String>
+    <sys:String x:Key="Str_UsbPcieTitle">Prevent USB &amp; GPU Power Saving (Plugged in)</sys:String>
+    <sys:String x:Key="Str_UsbPcieDesc">Prevents Windows from suspending mouse/keyboard USB ports or throttling GPU link power.</sys:String>
+    <sys:String x:Key="Str_MouseAccelTitle">Disable Mouse Acceleration (1:1 response, no UAC)</sys:String>
+    <sys:String x:Key="Str_MouseAccelDesc">Disables “Enhance pointer precision” in Windows (MouseSpeed = 0) for linear, consistent aiming.</sys:String>
+    <sys:String x:Key="Str_EthLatencyKicker">ETHERNET LATENCY</sys:String>
+    <sys:String x:Key="Str_EthLatencySub">Test one tweak at a time. Changing it may briefly disconnect the adapter for a few seconds.</sys:String>
+    <sys:String x:Key="Str_EthAdapterLabel">Ethernet adapter</sys:String>
+    <sys:String x:Key="Str_EthModeration">Interrupt moderation</sys:String>
+    <sys:String x:Key="Str_EthEee">Energy-Efficient Ethernet (EEE)</sys:String>
+    <sys:String x:Key="Str_PingKicker">NETWORK LATENCY &amp; STABILITY</sys:String>
+    <sys:String x:Key="Str_PingSub">Measures your gateway and two public targets. Save a baseline and test again after changing a tweak or profile.</sys:String>
+    <sys:String x:Key="Str_PingTargetLabel">Additional server or IP address (optional)</sys:String>
+    <sys:String x:Key="Str_MeasurePing">Measure ping</sys:String>
+    <sys:String x:Key="Str_SavePingRef">Save as baseline</sys:String>
+    <sys:String x:Key="Str_IcmpNote">Some hosts filter ICMP. An unresponsive target may still be reachable over other protocols.</sys:String>
+    <sys:String x:Key="Str_LoadedPingKicker">LOADED PING</sys:String>
+    <sys:String x:Key="Str_LoadedPingDesc1">Compares your router and an external target while idle, downloading, and uploading. Uses the optional server above or Cloudflare (1.1.1.1 for IPv4).</sys:String>
+    <sys:String x:Key="Str_LoadedPingDesc2">The test transfers up to 100 MB each way with Cloudflare. p95 shows the time within which 95% of replies arrived.</sys:String>
+    <sys:String x:Key="Str_MeasureLoaded">Measure under load</sys:String>
+
+    <!-- Tab 4: History -->
+    <sys:String x:Key="Str_BaselineKicker">INITIAL CONFIGURATION &amp; RESTORE</sys:String>
+    <sys:String x:Key="Str_SavedPlaceholder">Saved: --</sys:String>
+    <sys:String x:Key="Str_Loading">Loading...</sys:String>
+    <sys:String x:Key="Str_UndoLastChange">Undo last change</sys:String>
+    <sys:String x:Key="Str_RestoreOriginal">Restore original configuration</sys:String>
+    <sys:String x:Key="Str_HistoryKicker">CHANGE HISTORY</sys:String>
+    <sys:String x:Key="Str_HistorySub">Click “Go to section →” to jump directly to any setting.</sys:String>
+    <sys:String x:Key="Str_ClearList">Clear List</sys:String>
+    <sys:String x:Key="Str_GoToSection">Go to section →</sys:String>
+    <sys:String x:Key="Str_ViewProfileSettings">View profile settings</sys:String>
+
+    <!-- Tab 5: A/B Benchmarks -->
+    <sys:String x:Key="Str_CancelMeasure">Cancel measurement</sys:String>
+    <sys:String x:Key="Str_PauseAutoTests">Pause automatic profile switching</sys:String>
+    <sys:String x:Key="Str_BenchHint">Measure A, switch profile, and repeat the same session to measure B.</sys:String>
+    <sys:String x:Key="Str_BenchGameKicker">GAME BENCHMARK</sys:String>
+    <sys:String x:Key="Str_BenchGameTitle">Guided game comparison</sys:String>
+    <sys:String x:Key="Str_SavedComparisons">Saved comparisons</sys:String>
+    <sys:String x:Key="Str_NewComparison">New comparison</sys:String>
+    <sys:String x:Key="Str_BenchConsistencyNote">Keep the same graphics, resolution, FPS cap, and power source for A and B. Clicking Measure gives you 5 seconds to return to the game.</sys:String>
+    <sys:String x:Key="Str_PresentMonAutoDetect">Auto-detect</sys:String>
+    <sys:String x:Key="Str_PresentMonSelect">Select PresentMon</sys:String>
+    <sys:String x:Key="Str_PresentMonInstallWinget">Install with winget</sys:String>
+    <sys:String x:Key="Str_PresentMonOfficialDownload">Official download</sys:String>
+    <sys:String x:Key="Str_PresentMonRequired">PresentMon 2.x console required</sys:String>
+    <sys:String x:Key="Str_PresentMonDetectedFormat">Detected: {0}</sys:String>
+    <sys:String x:Key="Str_PresentMonMissingWinget">PresentMon 2.x not detected. Click “Auto-detect” or “Install with winget”.</sys:String>
+    <sys:String x:Key="Str_PresentMonMissingManual">PresentMon 2.x not detected. Click “Official download” and then “Select PresentMon”.</sys:String>
+    <sys:String x:Key="Str_PresentMonSearching">Searching for PresentMon 2.x on this PC…</sys:String>
+    <sys:String x:Key="Str_PresentMonNotFound">PresentMon 2.x was not found. Install it with winget or from the official download.</sys:String>
+    <sys:String x:Key="Str_PresentMonInstallTitle">Install PresentMon</sys:String>
+    <sys:String x:Key="Str_PresentMonInstallConfirm">winget will install Intel PresentMon (official package Intel.PresentMon) on this PC.&#10;&#10;Continue?</sys:String>
+    <sys:String x:Key="Str_PresentMonInstalling">Installing Intel PresentMon with winget…</sys:String>
+    <sys:String x:Key="Str_PresentMonWingetDoneMissing">winget finished, but the PresentMon 2.x console was not found. Use “Official download” if you prefer the portable .exe.</sys:String>
+    <sys:String x:Key="Str_GameWindowLabel">Game window</sys:String>
+    <sys:String x:Key="Str_FindWindows">Find windows</sys:String>
+    <sys:String x:Key="Str_SceneLabel">Scene and settings</sys:String>
+    <sys:String x:Key="Str_DurationSec">Duration (s)</sys:String>
+    <sys:String x:Key="Str_MeasureA">Measure A</sys:String>
+    <sys:String x:Key="Str_MeasureB">Measure B</sys:String>
+    <sys:String x:Key="Str_ColMetric">Metric</sys:String>
+    <sys:String x:Key="Str_ColRefA">A · Baseline</sys:String>
+    <sys:String x:Key="Str_ColCmpB">B · Compare</sys:String>
+    <sys:String x:Key="Str_FpsFootNote">FPS of presented frames. 1% low uses the average frame time of the slowest 1% of frames.</sys:String>
+    <sys:String x:Key="Str_BenchBatKicker">BATTERY &amp; POWER DRAW</sys:String>
+    <sys:String x:Key="Str_BenchBatTitle">Battery power draw</sys:String>
+    <sys:String x:Key="Str_BenchBatDesc">Unplug the charger and repeat the same task with the same brightness and similar starting charge. To compare Chill, activate it before measuring B.</sys:String>
+    <sys:String x:Key="Str_BatTaskLabel">Session task</sys:String>
+    <sys:String x:Key="Str_MinutesLabel">Minutes</sys:String>
+
+    <!-- Activity log & Tray -->
+    <sys:String x:Key="Str_LogTitle">Activity Log</sys:String>
+    <sys:String x:Key="Str_TrayOpen">Open WinPulse Pro</sys:String>
+    <sys:String x:Key="Str_TrayGame">Gaming (Max performance)</sys:String>
+    <sys:String x:Key="Str_TrayStudy">Study / Work</sys:String>
+    <sys:String x:Key="Str_TrayChill">Chill</sys:String>
+    <sys:String x:Key="Str_TrayAutoClose">Auto-close background</sys:String>
+    <sys:String x:Key="Str_TrayFreeRam">Free RAM now</sys:String>
+    <sys:String x:Key="Str_TrayQuit">Exit completely</sys:String>
+
+    <!-- Secondary Windows: CleanupWindow -->
+    <sys:String x:Key="Str_CleanupTitle">Selective system cleanup</sys:String>
+    <sys:String x:Key="Str_CleanupKicker">SAFE MAINTENANCE</sys:String>
+    <sys:String x:Key="Str_CleanupHeading">Choose what to clean</sys:String>
+    <sys:String x:Key="Str_CleanupSub">GPU shader caches are unchecked by default to avoid game stutters while recompiling.</sys:String>
+    <sys:String x:Key="Str_CleanupPresetSafe">Safe (no shaders)</sys:String>
+    <sys:String x:Key="Str_CleanupPresetNoAdmin">No admin only</sys:String>
+    <sys:String x:Key="Str_CleanupConfirm">Clean now</sys:String>
+    <sys:String x:Key="Str_CleanupUserTemp">User temporary files (%TEMP%)</sys:String>
+    <sys:String x:Key="Str_CleanupUserTempDesc">Safe for games. Removes unused leftover temporary files.</sys:String>
+    <sys:String x:Key="Str_CleanupWinTemp">Windows temporary files (Windows\Temp)</sys:String>
+    <sys:String x:Key="Str_CleanupAdminTag">  · Requires administrator</sys:String>
+    <sys:String x:Key="Str_CleanupWinTempDesc">If you cancel the UAC prompt, WinPulse still completes the rest of the selected options.</sys:String>
+    <sys:String x:Key="Str_CleanupDns">Flush DNS cache (ipconfig /flushdns)</sys:String>
+    <sys:String x:Key="Str_CleanupDnsDesc">Refreshes cached network addresses if a site or server stopped resolving properly.</sys:String>
+    <sys:String x:Key="Str_CleanupRecycle">Empty Recycle Bin</sys:String>
+    <sys:String x:Key="Str_CleanupRecycleDesc">Permanently deletes files currently in the Recycle Bin.</sys:String>
+    <sys:String x:Key="Str_CleanupShaders">GPU shader caches (D3DSCache, NVIDIA, AMD)</sys:String>
+    <sys:String x:Key="Str_CleanupOptionalGamesTag">  · Optional (games)</sys:String>
+    <sys:String x:Key="Str_CleanupShadersDesc">Only check this if you have graphical glitches or updated drivers: clearing it can cause stutters while games recompile shaders.</sys:String>
+    <sys:String x:Key="Str_CleanupTrimRam">Trim resident RAM when finished</sys:String>
+    <sys:String x:Key="Str_CleanupTrimRamDesc">Runs global EmptyWorkingSet. Useful for general use when RAM is low; before gaming prefer “Auto-close background”.</sys:String>
+
+    <!-- Secondary Windows: CloseAppsWindow -->
+    <sys:String x:Key="Str_CloseAppsTitle">Close apps to free RAM</sys:String>
+    <sys:String x:Key="Str_CloseAppsKicker">FREE RAM WITHOUT TOUCHING GAMES OR SHADERS</sys:String>
+    <sys:String x:Key="Str_CloseAppsHeading">Choose open apps to close before gaming</sys:String>
+    <sys:String x:Key="Str_CloseAppsSub">Only closes the apps you check here (does not delete shader caches or touch games, drivers, Discord, OBS, Steam, or your exclusion list).</sys:String>
+    <sys:String x:Key="Str_CloseAppsOnlyMinimized">Minimized only</sys:String>
+    <sys:String x:Key="Str_CloseAppsConfirm">Close selected</sys:String>
+
+    <!-- Secondary Windows: GameProfileEditor -->
+    <sys:String x:Key="Str_GameProfEditorTitle">Per-game profile</sys:String>
+    <sys:String x:Key="Str_GameProfSave">Save profile</sys:String>
+    <sys:String x:Key="Str_GameProfNameLabel">Profile name</sys:String>
+    <sys:String x:Key="Str_GameProfBaseLabel">Base power plan</sys:String>
+    <sys:String x:Key="Str_GameProfLoadDefaults">Load base plan defaults</sys:String>
+    <sys:String x:Key="Str_GameProfBaseDesc">The base plan sets CPU limits, boost, and power mode. You can fine-tune the remaining options below.</sys:String>
+    <sys:String x:Key="Str_GameProfExesLabel">Assigned executables</sys:String>
+    <sys:String x:Key="Str_GameProfAddExe">Add .exe…</sys:String>
+    <sys:String x:Key="Str_GameProfExesHint">One filename per line, e.g. cs2.exe.</sys:String>
+    <sys:String x:Key="Str_GameProfDgpuTitle">Force dedicated GPU (dGPU)</sys:String>
+    <sys:String x:Key="Str_GameProfDgpuDesc">Sets High performance in Windows Graphics (HKCU) for added executables or when detected running.</sys:String>
+    <sys:String x:Key="Str_GameProfAdjustments">Profile adjustments</sys:String>
+
+    <!-- Secondary Windows: InstalledGamesWindow -->
+    <sys:String x:Key="Str_InstalledGamesTitle">Detected installed games</sys:String>
+    <sys:String x:Key="Str_InstalledGamesHeading">Select installed games</sys:String>
+    <sys:String x:Key="Str_InstalledGamesSub">Check the games you want to add without browsing for each .exe manually.</sys:String>
+    <sys:String x:Key="Str_InstalledGamesSearchTip">Type part of the name, platform, or executable to filter.</sys:String>
+    <sys:String x:Key="Str_SelectVisible">Select visible</sys:String>
+    <sys:String x:Key="Str_AddSelected">Add selected</sys:String>
+    <sys:String x:Key="Str_InstalledGamesEmpty">No games matched your filter.</sys:String>
+
+    <!-- Secondary Windows: PrivacyWindow -->
+    <sys:String x:Key="Str_PrivacyTitle">WinPulse Privacy</sys:String>
+    <sys:String x:Key="Str_PrivacyHeading">Usage statistics</sys:String>
+    <sys:String x:Key="Str_PrivacyBody1">If you accept, WinPulse counts which profiles you try to apply, the result of Windows changes, and how often adaptive memory optimization runs. This helps track feature usage and spot failures.</sys:String>
+    <sys:String x:Key="Str_PrivacyBody2">The summary is stored on this PC. You decide whether to export it and who to share it with. It includes the WinPulse version and aggregate counts. Game names, paths, and detailed history are excluded.</sys:String>
+    <sys:String x:Key="Str_PrivacyBody3">You can keep using WinPulse either way. Counts reset when updating. You can disable collection and delete the local summary anytime under Privacy. Exported copies are managed by you.</sys:String>
+    <sys:String x:Key="Str_PrivacyPolicy">Privacy policy</sys:String>
+    <sys:String x:Key="Str_PrivacyExport">Export summary</sys:String>
+    <sys:String x:Key="Str_PrivacyDecline">Decline</sys:String>
+    <sys:String x:Key="Str_PrivacyAccept">Accept</sys:String>
+
+    <!-- Secondary Windows: ProfileReportWindow -->
+    <sys:String x:Key="Str_ReportTitle">Profile settings</sys:String>
+    <sys:String x:Key="Str_ReportNote">Confirmed shows the value WinPulse read back after completing the operation.</sys:String>
+    <sys:String x:Key="Str_ColSetting">Setting</sys:String>
+    <sys:String x:Key="Str_ColBefore">Before</sys:String>
+    <sys:String x:Key="Str_ColRequested">Requested</sys:String>
+    <sys:String x:Key="Str_ColConfirmed">Confirmed</sys:String>
+    <sys:String x:Key="Str_ColStatus">Status</sys:String>
+
+    <!-- Secondary Windows: SettingStatusWindow -->
+    <sys:String x:Key="Str_SettingStatusTitle">Settings status</sys:String>
+    <sys:String x:Key="Str_Recheck">Check again</sys:String>
+    <sys:String x:Key="Str_SettingStatusNote">Requested shows the last value asked by WinPulse. Verified means it matches the current Windows reading.</sys:String>
+    <sys:String x:Key="Str_ColWinValue">Windows value</sys:String>
+
+    <!-- Secondary Windows: GameProfileImportWindow -->
+    <sys:String x:Key="Str_ImportTitle">Import per-game profiles</sys:String>
+    <sys:String x:Key="Str_ImportReplaceNames">Replace local profiles with the same name</sys:String>
+    <sys:String x:Key="Str_ImportConfirm">Import profiles</sys:String>
+    <sys:String x:Key="Str_ColProfile">Profile</sys:String>
+    <sys:String x:Key="Str_ColExecutables">Executables</sys:String>
+    <sys:String x:Key="Str_ColResult">Result</sys:String>
+
+    <!-- Secondary Windows: InstallationWindow -->
+    <sys:String x:Key="Str_InstallAdminNote">Windows will ask for administrator permission to save the files in Program Files.</sys:String>
+
+    <!-- Secondary Windows: UpdateAvailableWindow -->
+    <sys:String x:Key="Str_UpdateTitle">New WinPulse Pro version</sys:String>
+    <sys:String x:Key="Str_UpdateBody">You can view the changelog and download the Windows installer on the official WinPulse GitHub page.</sys:String>
+    <sys:String x:Key="Str_UpdateLater">Later</sys:String>
+    <sys:String x:Key="Str_UpdateView">View update</sys:String>
+</ResourceDictionary>

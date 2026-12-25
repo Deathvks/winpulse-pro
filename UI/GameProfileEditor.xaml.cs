@@ -71,6 +71,48 @@ public partial class GameProfileEditor : Window
             LoadAdjustments(MainWindow.DefaultProfileAdjustments(choice.Profile));
     }
 
+    private async void BtnDetectInstalled_Click(object sender, RoutedEventArgs e)
+    {
+        TxtValidation.Text = "Buscando juegos instalados…";
+        List<InstalledGameEntry> games;
+        try
+        {
+            games = await System.Threading.Tasks.Task.Run(InstalledGameScanner.ScanInstalledGames);
+        }
+        catch (Exception ex)
+        {
+            TxtValidation.Text = $"No se pudo escanear la biblioteca: {ex.Message}";
+            return;
+        }
+        TxtValidation.Text = "";
+
+        if (games.Count == 0)
+        {
+            TxtValidation.Text = "No se detectaron juegos en Steam, Epic, Ubisoft o GOG. Usa «Añadir .exe…».";
+            return;
+        }
+
+        var picker = new InstalledGamesWindow(games) { Owner = this };
+        if (picker.ShowDialog() != true || picker.SelectedGames.Count == 0) return;
+
+        var existingLines = TxtExecutables.Text
+            .Split(['\r', '\n', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .ToList();
+        var seen = new HashSet<string>(existingLines, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var game in picker.SelectedGames)
+        {
+            if (!_selectedExecutablePaths.Contains(game.ExecutablePath, StringComparer.OrdinalIgnoreCase))
+                _selectedExecutablePaths.Add(game.ExecutablePath);
+            if (seen.Add(game.FileName))
+                existingLines.Add(game.FileName);
+        }
+        TxtExecutables.Text = string.Join(Environment.NewLine, existingLines);
+
+        if (string.IsNullOrWhiteSpace(TxtName.Text) && picker.SelectedGames.Count == 1)
+            TxtName.Text = picker.SelectedGames[0].Name[..Math.Min(48, picker.SelectedGames[0].Name.Length)];
+    }
+
     private void BtnBrowse_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog

@@ -10,9 +10,9 @@
         <TextBlock x:Name="Description" Margin="0,10,0,0" TextWrapping="Wrap"
                    Foreground="{DynamicResource MutedBrush}" />
         <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
-                   Text="Windows te pedirá permiso de administrador para guardar los archivos en Archivos de programa." />
+                   Text="{DynamicResource Str_InstallAdminNote}" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-            <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryBtn}" />
+            <Button Content="{DynamicResource Str_Cancel}" IsCancel="True" Style="{StaticResource SecondaryBtn}" />
             <Button x:Name="Confirm" Margin="8,0,0,0" Style="{StaticResource PrimaryBtn}" Click="Confirm_Click" />
         </StackPanel>
     </StackPanel>

@@ -26,6 +26,7 @@ public partial class App : Application
                 return;
             }
             InitializeTheme();
+            InitializeLanguage();
 #if WINPULSE_INSTALLER
             string source = Environment.ProcessPath ?? throw new IOException("No se encontró el ejecutable de WinPulse.");
             var version = typeof(App).Assembly.GetName().Version!;
@@ -243,6 +244,19 @@ public partial class App : Application
         catch
         {
             ThemeManager.ApplyTheme(AppThemeMode.System);
+        }
+    }
+
+    private static void InitializeLanguage()
+    {
+        try
+        {
+            string savedLang = HistoryManager.Load().LanguageMode;
+            LocalizationManager.ApplyLanguage(LocalizationManager.ParseMode(savedLang));
+        }
+        catch
+        {
+            LocalizationManager.ApplyLanguage(AppLanguageMode.System);
         }
     }
 

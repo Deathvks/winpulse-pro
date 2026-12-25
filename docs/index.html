@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WinPulse Pro — Optimizador reversible para Windows 10 y 11</title>
+  <meta name="description" content="Perfiles reversibles para juegos, trabajo y batería en Windows 10 y 11. Cierre inteligente en segundo plano, dGPU por juego, atajos globales y pruebas A/B con PresentMon." />
+  <style>
+    :root {
+      --bg: #0c1017;
+      --surface: #141a24;
+      --surface-2: #1b2331;
+      --border: #2a3446;
+      --text: #f0f6fc;
+      --muted: #9aa7b8;
+      --accent: #4cc2ff;
+      --accent-soft: rgba(76, 194, 255, 0.14);
+      --ok: #3fb950;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f8;
+        --border: #d7dfec;
+        --text: #111827;
+        --muted: #526074;
+        --accent: #0067c0;
+        --accent-soft: rgba(0, 103, 192, 0.1);
+        --ok: #1a7f37;
+        --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 64px; gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; color: var(--text); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; font-weight: 600; cursor: pointer;
+    }
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.3rem);
+      line-height: 1.12; letter-spacing: -0.03em;
+      max-width: 780px; margin: 0 auto 18px;
+    }
+    .lead {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 660px; margin: 0 auto 30px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      border: 1px solid transparent; transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #05131f; }
+    @media (prefers-color-scheme: light) { .btn-primary { color: #ffffff; } }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    section { padding: 48px 0; }
+    h2 { font-size: 1.65rem; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .section-sub { color: var(--muted); margin: 0 0 26px; max-width: 680px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .compare {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .plan-badge { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .price { font-size: 2rem; font-weight: 700; margin: 8px 0 4px; }
+    .price small { font-size: 0.92rem; color: var(--muted); font-weight: 500; }
+    ul.features { list-style: none; padding: 0; margin: 16px 0 0; }
+    ul.features li { padding: 6px 0; border-top: 1px solid var(--border); font-size: 0.92rem; color: var(--muted); }
+    ul.features li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+    .privacy-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+    .privacy-box p, .privacy-box li { color: var(--muted); font-size: 0.93rem; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px; color: var(--muted); font-size: 0.88rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">WinPulse <span>Pro</span></div>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">Funciones</a>
+        <a href="#plans" data-i18n="nav_plans">Gratis vs Pro</a>
+        <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
+        <button id="langToggle" class="lang-btn" type="button">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill" data-i18n="hero_pill">Windows 10 y 11 · Sin telemetría oculta · 100 % reversible</div>
+      <h1 data-i18n="hero_title">Optimiza energía, GPU, RAM y red sin romper tus juegos</h1>
+      <p class="lead" data-i18n="hero_lead">
+        Cambia al instante entre Jugar, Estudiar y Chill, cierra apps en segundo plano en 1 clic sin borrar shaders y comprueba cada mejora con Pruebas A/B reales usando PresentMon.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Deathvks/winpulse-pro/releases/latest" data-i18n="cta_github">Descargar para Windows (GitHub)</a>
+        <a class="btn btn-secondary" href="#plans" data-i18n="cta_store">Próximamente en Microsoft Store</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 data-i18n="feat_title">Todo lo que necesitas antes de jugar o trabajar</h2>
+      <p class="section-sub" data-i18n="feat_sub">Cada ajuste se lee de Windows antes y después de aplicarse, y puedes restaurar tu configuración original en cualquier momento.</p>
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="f1_t">Perfiles contextuales reversibles</h3>
+          <p data-i18n="f1_d">Jugar (Máximo), Estudiar / Trabajar, Estar Chill y De fábrica, con informe verificable de cada valor modificado.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f2_t">Auto-cerrar 2.º plano (Game Booster)</h3>
+          <p data-i18n="f2_d">Cierra apps minimizadas (+50 MB) en 1 clic o desde la bandeja, respetando juegos, audio, launchers y cachés de shaders.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f3_t">Escáner de juegos y dGPU</h3>
+          <p data-i18n="f3_d">Detecta juegos instalados en Steam, Epic, Ubisoft y GOG para crear perfiles por juego o forzar gráfica dedicada sin buscar .exe.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f4_t">Atajos globales personalizables</h3>
+          <p data-i18n="f4_d">Alterna perfiles, cierra apps en segundo plano o muestra WinPulse sin salir del juego, eligiendo tus propias teclas.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f5_t">Pruebas A/B con PresentMon</h3>
+          <p data-i18n="f5_d">Detección automática e instalación guiada con winget. Exporta tarjetas PNG y resúmenes Markdown de Antes vs Después.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f6_t">Limpieza selectiva y copias en 1 clic</h3>
+          <p data-i18n="f6_d">Cachés de shaders desmarcadas por defecto para evitar tirones. Exporta e importa tus ajustes, exclusiones y perfiles en JSON.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="plans">
+      <h2 data-i18n="plans_title">Modelo freemium transparente</h2>
+      <p class="section-sub" data-i18n="plans_sub">La edición base es completamente funcional y gratuita. Las funciones avanzadas de automatización y pruebas estarán pensadas para la edición Pro en Microsoft Store.</p>
+      <div class="compare">
+        <div class="card">
+          <div class="plan-badge" data-i18n="free_badge">Gratis</div>
+          <div class="price">0 € <small data-i18n="free_note">para siempre</small></div>
+          <ul class="features">
+            <li data-i18n="free_1">Perfiles Jugar, Estudiar, Chill y De fábrica</li>
+            <li data-i18n="free_2">Auto-cerrar 2.º plano manual y desde la bandeja</li>
+            <li data-i18n="free_3">Limpieza selectiva segura (shaders opcionales)</li>
+            <li data-i18n="free_4">Diagnóstico de ping, procesos y punto de restauración</li>
+            <li data-i18n="free_5">Modo claro / oscuro / sistema e idioma ES / EN</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: var(--accent);">
+          <div class="plan-badge" data-i18n="pro_badge">Pro (Hoja de ruta Store)</div>
+          <div class="price" data-i18n="pro_price">Pago único</div>
+          <ul class="features">
+            <li data-i18n="pro_1">Todo lo incluido en Gratis</li>
+            <li data-i18n="pro_2">Automatización avanzada por juego (Game Booster)</li>
+            <li data-i18n="pro_3">Perfiles ilimitados por juego y sincronización por backup JSON</li>
+            <li data-i18n="pro_4">Exportación PNG y Markdown de pruebas A/B con PresentMon</li>
+            <li data-i18n="pro_5">Actualizaciones automáticas firmadas por Microsoft Store</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2 data-i18n="priv_title">Política de privacidad</h2>
+      <div class="privacy-box">
+        <p data-i18n="priv_p1"><strong>Última actualización:</strong> diciembre de 2026.</p>
+        <p data-i18n="priv_p2">WinPulse Pro está diseñado para funcionar localmente en tu equipo Windows. No vendemos datos ni mostramos anuncios.</p>
+        <ul>
+          <li data-i18n="priv_l1"><strong>Almacenamiento local:</strong> tus perfiles, historial, atajos globales, preferencias y resultados A/B se guardan únicamente en tu carpeta local de usuario (<code>%LOCALAPPDATA%\WinPulseOptimizer</code>).</li>
+          <li data-i18n="priv_l2"><strong>Estadísticas de uso opcionales:</strong> desactivadas por defecto hasta que aceptas expresamente en la ventana de Privacidad. Solo guardan recuentos agregados locales sin nombres de juegos ni rutas.</li>
+          <li data-i18n="priv_l3"><strong>Conexiones de red:</strong> únicamente las que solicita el usuario (comprobar nuevas versiones en GitHub en la edición clásica, pruebas de ping/carga y apertura de descargas oficiales como PresentMon).</li>
+          <li data-i18n="priv_l4"><strong>Contacto:</strong> puedes abrir una incidencia en <a href="https://github.com/Deathvks/winpulse-pro/issues">GitHub Issues</a> para cualquier consulta de privacidad o soporte.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 WinPulse Pro · Deathvks</div>
+      <div>
+        <a href="https://github.com/Deathvks/winpulse-pro">GitHub</a> ·
+        <a href="https://github.com/Deathvks/winpulse-pro/releases" data-i18n="footer_changelog">Registro de cambios</a> ·
+        <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const en = {
+      nav_features: "Features",
+      nav_plans: "Free vs Pro",
+      nav_privacy: "Privacy",
+      hero_pill: "Windows 10 & 11 · No hidden telemetry · 100% reversible",
+      hero_title: "Tune power, GPU, RAM, and network without breaking your games",
+      hero_lead: "Switch instantly between Gaming, Study, and Chill, close background apps in 1 click without wiping shaders, and verify real gains with PresentMon A/B tests.",
+      cta_github: "Download for Windows (GitHub)",
+      cta_store: "Coming soon on Microsoft Store",
+      feat_title: "Everything you need before gaming or working",
+      feat_sub: "Every tweak is read back from Windows before and after applying, and you can restore your original baseline anytime.",
+      f1_t: "Reversible contextual profiles",
+      f1_d: "Gaming (Max), Study / Work, Chill, and Factory, with a verifiable report of every changed value.",
+      f2_t: "Auto-close background (Game Booster)",
+      f2_d: "Closes minimized apps (+50 MB) in 1 click or from the tray while protecting games, audio, launchers, and shader caches.",
+      f3_t: "Game scanner & per-game dGPU",
+      f3_d: "Detects installed games from Steam, Epic, Ubisoft, and GOG to create per-game profiles or force your dedicated GPU.",
+      f4_t: "Customizable global shortcuts",
+      f4_d: "Switch profiles, auto-close background apps, or toggle WinPulse without leaving your game using your own key chords.",
+      f5_t: "PresentMon A/B benchmarks",
+      f5_d: "Auto-detection and guided winget install. Export clean Before vs After PNG cards and Markdown summaries.",
+      f6_t: "Selective cleanup & 1-click backup",
+      f6_d: "Shader caches stay unchecked by default to avoid stutter. Export and import your settings, exclusions, and profiles as JSON.",
+      plans_title: "Transparent freemium model",
+      plans_sub: "The core edition is free and fully usable. Advanced automation and export workflows are planned for the Microsoft Store Pro edition.",
+      free_badge: "Free",
+      free_note: "forever",
+      free_1: "Gaming, Study, Chill, and Factory profiles",
+      free_2: "Manual & tray 1-click auto-close background apps",
+      free_3: "Safe selective cleanup (optional shaders)",
+      free_4: "Ping diagnostics, live processes, and restore point",
+      free_5: "System / Light / Dark themes and ES / EN UI",
+      pro_badge: "Pro (Store Roadmap)",
+      pro_price: "One-time purchase",
+      pro_1: "Everything included in Free",
+      pro_2: "Automatic per-game Game Booster workflows",
+      pro_3: "Unlimited per-game profiles & JSON settings backup",
+      pro_4: "PNG & Markdown export for PresentMon A/B reports",
+      pro_5: "Automatic Microsoft Store signed updates",
+      priv_title: "Privacy policy",
+      priv_p1: "<strong>Last updated:</strong> December 2026.",
+      priv_p2: "WinPulse Pro is built to run locally on your Windows PC. We do not sell data or display ads.",
+      priv_l1: "<strong>Local storage:</strong> profiles, history, global hotkeys, preferences, and A/B results are stored only in your local user folder (<code>%LOCALAPPDATA%\\WinPulseOptimizer</code>).",
+      priv_l2: "<strong>Optional usage statistics:</strong> disabled by default until you explicitly opt in under Privacy. Only aggregate local counts are kept, with no game names or file paths.",
+      priv_l3: "<strong>Network requests:</strong> only user-initiated actions (checking GitHub releases in the classic edition, ping/load tests, and opening official downloads like PresentMon).",
+      priv_l4: "<strong>Contact:</strong> open an issue at <a href=\"https://github.com/Deathvks/winpulse-pro/issues\">GitHub Issues</a> for privacy or support questions.",
+      footer_changelog: "Changelog"
+    };
+    const es = {};
+    document.querySelectorAll("[data-i18n]").forEach(el => es[el.dataset.i18n] = el.innerHTML);
+    let current = "es";
+    const btn = document.getElementById("langToggle");
+    function setLang(lang) {
+      current = lang;
+      const dict = lang === "en" ? en : es;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        if (dict[el.dataset.i18n]) el.innerHTML = dict[el.dataset.i18n];
+      });
+      btn.textContent = lang === "en" ? "ES" : "EN";
+    }
+    btn.addEventListener("click", () => setLang(current === "es" ? "en" : "es"));
+    if (!navigator.language.toLowerCase().startsWith("es")) setLang("en");
+  </script>
+</body>
+</html>

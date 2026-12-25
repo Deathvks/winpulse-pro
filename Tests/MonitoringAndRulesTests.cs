@@ -73,6 +73,48 @@ public class MonitoringAndRulesTests
     }
 
     [Fact]
+    public void InstalledGameScanner_ParsesSteamManifestsAndFiltersHelpers()
+    {
+        const string libraryVdf = """
+            "libraryfolders"
+            {
+                "0"
+                {
+                    "path"		"C:\\Program Files (x86)\\Steam"
+                }
+                "1"
+                {
+                    "path"		"D:\\SteamLibrary"
+                }
+            }
+            """;
+        var libraries = InstalledGameScanner.ParseSteamLibraryFolders(libraryVdf);
+        Assert.Equal(2, libraries.Length);
+        Assert.Contains(@"D:\SteamLibrary", libraries);
+
+        const string acf = """
+            "AppState"
+            {
+                "appid"		"730"
+                "name"		"Counter-Strike 2"
+                "installdir"	"Counter-Strike Global Offensive"
+            }
+            """;
+        var (name, installDir) = InstalledGameScanner.ParseSteamAppManifest(acf);
+        Assert.Equal("Counter-Strike 2", name);
+        Assert.Equal("Counter-Strike Global Offensive", installDir);
+
+        Assert.True(InstalledGameScanner.IsExcludedHelperExecutable("UnityCrashHandler64.exe"));
+        Assert.True(InstalledGameScanner.IsExcludedHelperExecutable("unins000.exe"));
+        Assert.True(InstalledGameScanner.IsExcludedHelperExecutable("EasyAntiCheat_EOS_Setup.exe"));
+        Assert.False(InstalledGameScanner.IsExcludedHelperExecutable("cs2.exe"));
+
+        int shippingScore = InstalledGameScanner.ScoreExecutableCandidate(@"Binaries\Win64\FortniteClient-Win64-Shipping.exe", "Fortnite", 80L * 1024 * 1024);
+        int helperScore = InstalledGameScanner.ScoreExecutableCandidate("CrashReportClient.exe", "Fortnite", 5L * 1024 * 1024);
+        Assert.True(shippingScore > helperScore);
+    }
+
+    [Fact]
     public void InterpretBatteryFlag_DistinguishesPresentAbsentAndUnknown()
     {
         Assert.False(HardwareMonitor.InterpretBatteryFlag(128)); // No system battery
@@ -96,6 +138,39 @@ public class MonitoringAndRulesTests
         Assert.Equal(2, parsed.Length);
         Assert.Equal("cs2", parsed[0]);
         Assert.Equal("VALORANT-Win64-Shipping", parsed[1]);
+    }
+
+    [Fact]
+    public void PresentMonDetection_FiltersConsoleExecutableAndBuildsSearchDirectories()
+    {
+        Assert.True(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMon.exe"));
+        Assert.True(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMon-2.3.1-x64.exe"));
+        Assert.True(PerformanceBenchmarks.IsConsolePresentMonFileName(@"C:\Tools\PresentMon-2.3.0-x64.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMonUI.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMonSetup.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMonService.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMonInstaller.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("PresentMonTray.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("unins000.exe"));
+        Assert.False(PerformanceBenchmarks.IsConsolePresentMonFileName("notepad.exe"));
+
+        var dirs = PerformanceBenchmarks.BuildPresentMonSearchDirectories(
+            pathEnv: @"C:\Tools;C:\Program Files\Intel\PresentMon;",
+            localAppData: @"C:\Users\Test\AppData\Local",
+            programFiles: @"C:\Program Files",
+            programFilesX86: @"C:\Program Files (x86)",
+            userDownloads: @"C:\Users\Test\Downloads",
+            appBaseDir: @"C:\Apps\WinPulse");
+
+        Assert.Contains(@"C:\Apps\WinPulse", dirs);
+        Assert.Contains(@"C:\Users\Test\AppData\Local\WinPulseOptimizer\PresentMon", dirs);
+        Assert.Contains(@"C:\Users\Test\AppData\Local\Microsoft\WinGet\Links", dirs);
+        Assert.Contains(@"C:\Program Files\Intel\PresentMon", dirs);
+        Assert.Contains(@"C:\Program Files\PresentMon", dirs);
+        Assert.Contains(@"C:\Program Files (x86)\Intel\PresentMon", dirs);
+        Assert.Contains(@"C:\Users\Test\Downloads", dirs);
+        Assert.Contains(@"C:\Tools", dirs);
+        Assert.Equal(dirs.Length, new HashSet<string>(dirs, StringComparer.OrdinalIgnoreCase).Count);
     }
 
     [Fact]

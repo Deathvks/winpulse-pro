@@ -125,6 +125,7 @@ namespace WinPulseOptimizer
 
                 var saved = startup.Saved;
                 SyncThemeSelector(ThemeManager.ParseMode(saved.ThemeMode));
+                SyncLanguageSelector(LocalizationManager.ParseMode(saved.LanguageMode));
                 _lastUpdateCheckUtc = saved.LastUpdateCheckUtc;
                 SwAutoGame.IsChecked = saved.AutoGameSwitch;
                 SwAutoBattery.IsChecked = saved.AutoBatteryChill;
@@ -132,6 +133,7 @@ namespace WinPulseOptimizer
                 _lastAcState = HardwareMonitor.GetAcState();
                 LoadAutomationRules(saved);
                 LoadAdaptiveMemorySettings(saved);
+                LoadGlobalHotkeysSettings(saved);
                 LoadBenchmarks(saved);
                 HistoryManager.EnsureInitialBaseline(saved, startup.State, startup.Power, startup.Snapshot);
                 if (saved.Baseline is { } baseline) RenderInitialBaseline(baseline);
@@ -202,6 +204,7 @@ namespace WinPulseOptimizer
                 () => QueueProfile(() => ApplyGamingModeAsync("Bandeja: Activaste Jugar", fromTray)),
                 () => QueueProfile(() => ApplyStudyModeAsync("Bandeja: Activaste Estudiar / Trabajar", fromTray)),
                 () => QueueProfile(() => ApplyChillModeAsync("Bandeja: Activaste Estar Chill", fromTray)),
+                () => Dispatcher.BeginInvoke(new Action(() => BtnAutoCloseApps_Click(this, new RoutedEventArgs()))),
                 () => Dispatcher.BeginInvoke(new Action(() => BtnPurgeRam_Click(this, new RoutedEventArgs()))),
                 () => Dispatcher.BeginInvoke(new Action(ExitCompletely)));
             menu.Opening += (_, _) =>
@@ -344,6 +347,7 @@ namespace WinPulseOptimizer
             ProcessResourceMonitor.RestoreSmartGameScheduling();
             _automationTimer.Stop();
             _liveMetricsTimer.Stop();
+            DisposeGlobalHotkeys();
             SystemEvents.PowerModeChanged -= SystemPowerModeChanged;
             if (_trayIcon != null)
             {
@@ -474,6 +478,132 @@ namespace WinPulseOptimizer
                     ? "Se retirará la tarea de inicio antigua de WinPulse para evitar duplicados o bloqueos."
                     : "WinPulse se iniciará minimizado en esta cuenta de Windows.",
                 "Pestaña 0: Automatización inteligente", 0, "", new(SystemAction.AutoStart, Enabled: enable));
+        }
+
+        private void SyncLanguageSelector(AppLanguageMode mode)
+        {
+            string tag = LocalizationManager.SerializeMode(mode);
+            foreach (ComboBoxItem item in CmbLanguage.Items)
+            {
+                if (string.Equals(item.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase))
+                {
+                    CmbLanguage.SelectedItem = item;
+                    return;
+                }
+            }
+            CmbLanguage.SelectedIndex = 0;
+        }
+
+        private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || CmbLanguage.SelectedItem is not ComboBoxItem item) return;
+            var mode = LocalizationManager.ParseMode(item.Tag?.ToString());
+            LocalizationManager.ApplyLanguage(mode);
+            RenderUpdateButton(typeof(MainWindow).Assembly.GetName().Version!);
+            RefreshHotkeysLocalization();
+            UpdatePresentMonStatusUi(_presentMonPath);
+
+            var store = HistoryManager.Load();
+            store.LanguageMode = LocalizationManager.SerializeMode(mode);
+            if (!HistoryManager.Save(store))
+                Log("No se pudo guardar la preferencia de idioma.");
+        }
+
+        private void BtnExportSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = LocalizationManager.Get("Str_BtnExportSettings", "Exportar configuración…"),
+                Filter = "WinPulse Backup (*.json)|*.json",
+                FileName = $"winpulse-settings-{DateTime.Now:yyyyMMdd}.json"
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            try
+            {
+                var store = HistoryManager.Load();
+                string version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+                SettingsBackup.ExportToFile(store, version, dialog.FileName);
+                TxtSettingsBackupStatus.Text = LocalizationManager.Get("Str_SettingsExported", "Configuración exportada correctamente.");
+                TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+                Log($"Configuración exportada en {dialog.FileName}");
+            }
+            catch (Exception ex)
+            {
+                TxtSettingsBackupStatus.Text = ex.Message;
+                TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+            }
+        }
+
+        private void BtnImportSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = LocalizationManager.Get("Str_BtnImportSettings", "Importar configuración…"),
+                Filter = "WinPulse Backup (*.json)|*.json",
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            try
+            {
+                string json = System.IO.File.ReadAllText(dialog.FileName);
+                var backup = SettingsBackup.TryDeserialize(json, out string error);
+                if (backup == null)
+                {
+                    TxtSettingsBackupStatus.Text = error;
+                    TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+                    return;
+                }
+
+                if (System.Windows.MessageBox.Show(this,
+                        LocalizationManager.Get("Str_SettingsImportConfirm",
+                            "Se reemplazarán tus preferencias locales, atajos globales, exclusiones y perfiles por juego con los del archivo seleccionado.\n\n¿Continuar?"),
+                        LocalizationManager.Get("Str_BtnImportSettings", "Importar configuración"),
+                        MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+                    return;
+
+                var store = HistoryManager.Load();
+                SettingsBackup.ApplyToStore(backup, store);
+                if (!HistoryManager.Save(store))
+                {
+                    TxtSettingsBackupStatus.Text = "No se pudo guardar la configuración importada.";
+                    TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+                    return;
+                }
+
+                bool wasLoading = _loading;
+                _loading = true;
+                try
+                {
+                    var theme = ThemeManager.ParseMode(store.ThemeMode);
+                    ThemeManager.ApplyTheme(theme);
+                    SyncThemeSelector(theme);
+
+                    var lang = LocalizationManager.ParseMode(store.LanguageMode);
+                    LocalizationManager.ApplyLanguage(lang);
+                    SyncLanguageSelector(lang);
+                    RenderUpdateButton(typeof(MainWindow).Assembly.GetName().Version!);
+
+                    SwAutoGame.IsChecked = store.AutoGameSwitch;
+                    SwAutoBattery.IsChecked = store.AutoBatteryChill;
+                    LoadAutomationRules(store);
+                    LoadAdaptiveMemorySettings(store);
+                    LoadGlobalHotkeysSettings(store);
+                    UpdatePresentMonStatusUi(_presentMonPath);
+                }
+                finally
+                {
+                    _loading = wasLoading;
+                }
+
+                TxtSettingsBackupStatus.Text = LocalizationManager.Get("Str_SettingsImported", "Configuración importada y aplicada.");
+                TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+                Log($"Configuración importada desde {dialog.FileName}");
+            }
+            catch (Exception ex)
+            {
+                TxtSettingsBackupStatus.Text = ex.Message;
+                TxtSettingsBackupStatus.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+            }
         }
 
         private void SyncThemeSelector(AppThemeMode mode)
@@ -1467,6 +1597,8 @@ namespace WinPulseOptimizer
                         "WinPulse solo cierra en 1 clic apps minimizadas (+50 MB) y respeta juegos, audio, drivers y tus exclusiones.");
                     TxtQuickCleanupHint.Text = "No hay aplicaciones minimizadas (+50 MB) para cerrar en este momento.";
                     TxtQuickCleanupHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+                    if (!IsVisible || WindowState == WindowState.Minimized)
+                        _trayIcon?.ShowBalloonTip(3500, "WinPulse Pro", "No hay apps minimizadas (+50 MB) para cerrar.", WinForms.ToolTipIcon.Info);
                     return;
                 }
 
@@ -1475,6 +1607,14 @@ namespace WinPulseOptimizer
                 var result = await Task.Run(() => ProcessResourceMonitor.CloseAppGroupsAsync(targets));
                 ReportClosedAppsResult(result, targets.Count, "RAM TRAS AUTO-CIERRE",
                     "Auto-cerraste apps minimizadas para liberar RAM");
+                if (!IsVisible || WindowState == WindowState.Minimized)
+                {
+                    string summary = DescribeMemoryTrim(
+                        new MemoryTrimResult(result.ClosedProcesses, result.RemainingProcesses, result.BeforeBytes, result.AfterBytes))
+                        .Replace(Environment.NewLine, " · ");
+                    _trayIcon?.ShowBalloonTip(4000, "WinPulse Pro",
+                        $"Apps cerradas: {result.ClosedApps}/{targets.Count}. {summary}", WinForms.ToolTipIcon.Info);
+                }
             }
             catch (Exception ex)
             {
