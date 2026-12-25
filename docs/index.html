@@ -349,13 +349,16 @@
     }
     .impact-label{font-size:15px;font-weight:600;color:#f4f4f5}
     .impact-desc{font-size:13px;color:#9aa0a8;line-height:1.5;margin-top:10px}
-    .impact-track{height:8px;background:#202328;border-radius:99px;overflow:hidden;position:relative;margin-top:12px}
-    .impact-base{display:block;height:100%;background:#4a4e57;border-radius:99px;position:absolute;left:0;top:0}
+    .impact-bars{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+    .impact-row{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;font:10.5px 'Geist Mono',monospace;color:#8c919a}
+    .impact-row.after{color:#c5ff41}
+    .impact-track{height:7px;background:#202328;border-radius:99px;overflow:hidden;position:relative}
+    .impact-base{display:block;height:100%;background:#525761;border-radius:99px}
     .impact-gain{
-      display:block;height:100%;border-radius:99px;position:absolute;left:0;top:0;
+      display:block;height:100%;border-radius:99px;
       background:linear-gradient(90deg,#9bd42b,#c5ff41);
       transform-origin:left;transform:scaleX(0);
-      transition:transform 1.1s cubic-bezier(.22,1,.36,1);
+      transition:transform 1s cubic-bezier(.22,1,.36,1);
     }
     .visible .impact-gain{transform:scaleX(1)}
     .impact-note{
@@ -688,9 +691,9 @@
               <span class="impact-label" data-i18n="imp1_t">RAM libre antes de jugar</span>
               <span class="impact-val">+0,5 – 4 GB</span>
             </div>
-            <div class="impact-track">
-              <i class="impact-gain" style="width:82%"></i>
-              <i class="impact-base" style="width:36%"></i>
+            <div class="impact-bars">
+              <div class="impact-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:42%"></i></div></div>
+              <div class="impact-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:86%"></i></div></div>
             </div>
             <p class="impact-desc" data-i18n="imp1_d">Al cerrar apps minimizadas (+50 MB) con Auto-cerrar 2.º plano. Depende de navegadores y programas abiertos; las cachés de shaders no se borran.</p>
           </div>
@@ -700,9 +703,9 @@
               <span class="impact-label" data-i18n="imp2_t">FPS medios (CPU-bound)</span>
               <span class="impact-val">+3 % – 12 %</span>
             </div>
-            <div class="impact-track">
-              <i class="impact-gain" style="width:74%;transition-delay:.1s"></i>
-              <i class="impact-base" style="width:52%"></i>
+            <div class="impact-bars">
+              <div class="impact-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:68%"></i></div></div>
+              <div class="impact-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:84%;transition-delay:.1s"></i></div></div>
             </div>
             <p class="impact-desc" data-i18n="imp2_d">Sobre todo si tenías VBS/HVCI activo, energía limitada, núcleos dormidos (core parking) o Resizable BAR / XMP desactivados en BIOS.</p>
           </div>
@@ -712,9 +715,9 @@
               <span class="impact-label" data-i18n="imp3_t">1 % low / menos tirones</span>
               <span class="impact-val">+5 % – 15 %</span>
             </div>
-            <div class="impact-track">
-              <i class="impact-gain" style="width:86%;transition-delay:.2s"></i>
-              <i class="impact-base" style="width:48%"></i>
+            <div class="impact-bars">
+              <div class="impact-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:62%"></i></div></div>
+              <div class="impact-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:88%;transition-delay:.2s"></i></div></div>
             </div>
             <p class="impact-desc" data-i18n="imp3_d">Con Game DVR desactivado, prioridad al juego activo, EcoQoS en apps en segundo plano y GPU dedicada forzada (dGPU).</p>
           </div>
@@ -724,9 +727,9 @@
               <span class="impact-label" data-i18n="imp4_t">Fluidez real en pantalla</span>
               <span class="impact-val">60 → 144/240 Hz</span>
             </div>
-            <div class="impact-track">
-              <i class="impact-gain" style="width:100%;transition-delay:.3s"></i>
-              <i class="impact-base" style="width:28%"></i>
+            <div class="impact-bars">
+              <div class="impact-row"><span data-i18n="imp_before">Antes</span><div class="impact-track"><i class="impact-base" style="width:28%"></i></div></div>
+              <div class="impact-row after"><span data-i18n="imp_after">Con KYBRN</span><div class="impact-track"><i class="impact-gain" style="width:100%;transition-delay:.3s"></i></div></div>
             </div>
             <p class="impact-desc" data-i18n="imp4_d">Muchos monitores gaming vienen por defecto a 60 Hz en Windows. KYBRN te avisa si estás por debajo del máximo para tu resolución.</p>
           </div>
@@ -936,6 +939,8 @@
       eng_kicker: "REAL-WORLD IMPACT",
       eng_title: "How much your PC can actually improve",
       eng_sub: "No fake promises or miracle registry hacks. These are realistic ranges when KYBRN fixes or flags common Windows 10 & 11 bottlenecks.",
+      imp_before: "Before",
+      imp_after: "With KYBRN",
       imp1_t: "Free RAM before gaming",
       imp1_d: "By closing minimized apps (+50 MB) with Auto-close background. Depends on open browsers and apps; shader caches stay untouched.",
       imp2_t: "Average FPS (CPU-bound)",
