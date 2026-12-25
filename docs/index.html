@@ -16,7 +16,7 @@
       background:#101114;
       color:#f4f4f5;
       font-family:Geist,"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
-      overflow-x:hidden;
+      overflow-x:clip;
     }
     ::selection{background:#c5ff41;color:#101114}
     a{color:inherit;text-decoration:none}
@@ -142,9 +142,9 @@
       padding:0;
     }
     .tour-sticky{
-      position:sticky;top:0;height:100vh;
+      position:sticky;top:0;height:100svh;
       display:flex;flex-direction:column;justify-content:center;
-      overflow:hidden;padding:74px 0 32px;
+      overflow:visible;padding:74px 0 32px;
     }
     .tour-grid{
       display:grid;
@@ -180,9 +180,9 @@
     }
     .laptop-3d{
       position:relative;
-      width:min(540px,72vw);
+      width:min(500px,66vw);
       aspect-ratio:16/10;
-      margin-top:-48px;
+      margin-top:-58px;
       transform-style:preserve-3d;
       will-change:transform;
       transform:rotateX(10deg) rotateY(-18deg) rotateZ(0deg);
