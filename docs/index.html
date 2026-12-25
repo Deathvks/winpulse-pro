@@ -1,305 +1,948 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="js">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>KYBRN — Optimizador reversible para Windows 10 y 11</title>
   <meta name="description" content="Perfiles reversibles para juegos, trabajo y batería en Windows 10 y 11. Cierre inteligente en segundo plano, dGPU por juego, atajos globales y pruebas A/B con PresentMon." />
+  <link rel="icon" type="image/png" href="assets/logo-k.png" />
   <style>
-    :root {
-      --bg: #0c1017;
-      --surface: #141a24;
-      --surface-2: #1b2331;
-      --border: #2a3446;
-      --text: #f0f6fc;
-      --muted: #9aa7b8;
-      --accent: #4cc2ff;
-      --accent-soft: rgba(76, 194, 255, 0.14);
-      --ok: #3fb950;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:#101114;
+      color:#f4f4f5;
+      font-family:Geist,"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+      overflow-x:hidden;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f5f7fb;
-        --surface: #ffffff;
-        --surface-2: #eef2f8;
-        --border: #d7dfec;
-        --text: #111827;
-        --muted: #526074;
-        --accent: #0067c0;
-        --accent-soft: rgba(0, 103, 192, 0.1);
-        --ok: #1a7f37;
-        --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
-      }
+    ::selection{background:#c5ff41;color:#101114}
+    a{color:inherit;text-decoration:none}
+    code{font-family:'Geist Mono',monospace;font-size:.9em;color:#c5ff41}
+
+    /* Header & Scroll Progress */
+    header{
+      position:fixed;top:0;width:100%;z-index:20;
+      background:#101114e8;backdrop-filter:blur(16px);
+      border-bottom:1px solid #303236;
+      padding:16px 5%;
+      display:flex;align-items:center;justify-content:space-between;gap:20px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
+    .brand{
+      display:flex;align-items:center;gap:10px;
+      letter-spacing:.2em;font-weight:700;font-size:14px;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    header {
-      position: sticky; top: 0; z-index: 10;
-      backdrop-filter: blur(12px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      border-bottom: 1px solid var(--border);
+    .brand img{width:22px;height:22px;object-fit:contain}
+    nav{
+      display:flex;align-items:center;gap:20px;
+      font-size:12px;color:#aeb0b4;overflow:auto;white-space:nowrap;
     }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      min-height: 64px; gap: 16px;
+    nav a{transition:color .2s}
+    nav a:hover{color:#c5ff41}
+    .lang-btn{
+      font:600 11px 'Geist Mono',monospace;
+      letter-spacing:.08em;
+      background:#17181c;color:#f4f4f5;
+      border:1px solid #3b3d42;border-radius:8px;
+      padding:6px 11px;cursor:pointer;
+      transition:border-color .2s,color .2s;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; color: var(--text); }
-    .brand span { color: var(--accent); }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-    .lang-btn {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 12px; font-weight: 600; cursor: pointer;
+    .lang-btn:hover{border-color:#c5ff41;color:#c5ff41}
+    #progress{
+      position:absolute;bottom:0;left:0;height:2px;
+      background:#c5ff41;width:0;
+      box-shadow:0 0 12px #c5ff4188;
     }
-    .hero {
-      padding: 72px 0 48px;
-      text-align: center;
+
+    main{max-width:1320px;margin:auto;padding:0 6%}
+    section{padding:100px 0;border-bottom:1px solid #303236;scroll-margin-top:60px}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(74px,16vw,210px);line-height:.85;letter-spacing:-.09em}
+    h2{font-size:clamp(36px,5.6vw,76px);letter-spacing:-.06em;line-height:1.04;margin:15px 0 26px}
+    h3{font-size:22px;letter-spacing:-.035em;margin-bottom:10px}
+    p{line-height:1.65;color:#b9bbc1;font-size:16px}
+    .micro{font:12px 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#c5ff41}
+    .lime{color:#c5ff41}
+    .mono{font-family:'Geist Mono',monospace;letter-spacing:0}
+
+    /* Hero */
+    .hero{
+      min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+      position:relative;overflow:hidden;padding-top:120px;
     }
-    .pill {
-      display: inline-block; padding: 5px 12px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 0.8rem; font-weight: 600; margin-bottom: 18px;
+    .hero-inner{position:relative;z-index:2;max-width:1320px}
+    .hero-logo{
+      width:clamp(84px,14vw,150px);height:auto;margin-bottom:28px;
+      filter:drop-shadow(0 0 36px #c5ff4140);
+      animation:arrival 1.1s ease-out both, levitate 4s 1.1s ease-in-out infinite;
     }
-    h1 {
-      font-size: clamp(2rem, 4.4vw, 3.3rem);
-      line-height: 1.12; letter-spacing: -0.03em;
-      max-width: 780px; margin: 0 auto 18px;
+    .hero h1{animation:arrival 1s .12s both}
+    .hero .lead{
+      font-size:clamp(19px,2.5vw,32px);color:#f4f4f5;
+      margin:24px 0 32px;max-width:860px;line-height:1.3;
+      letter-spacing:-.03em;
+      animation:arrival .9s .26s both;
     }
-    .lead {
-      font-size: 1.1rem; color: var(--muted);
-      max-width: 660px; margin: 0 auto 30px;
+    .hero .micro{animation:arrival .8s both}
+    .hero-cta{display:flex;flex-wrap:wrap;gap:12px;animation:arrival .9s .38s both}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:14px 24px;border-radius:12px;font-weight:600;font-size:14px;
+      border:1px solid transparent;cursor:pointer;
+      transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
     }
-    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
-      border: 1px solid transparent; transition: transform 0.12s ease;
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:#c5ff41;color:#101114;box-shadow:0 0 28px #c5ff412e}
+    .btn-primary:hover{box-shadow:0 0 38px #c5ff4155}
+    .btn-secondary{background:#17181c;color:#f4f4f5;border-color:#35373c}
+    .btn-secondary:hover{border-color:#c5ff41;color:#c5ff41}
+    .hero-metrics{
+      display:flex;flex-wrap:wrap;gap:28px;margin-top:46px;
+      padding-top:26px;border-top:1px solid #26282d;
+      font:12px 'Geist Mono',monospace;color:#aeb0b4;
+      animation:arrival .9s .5s both;
     }
-    .btn:hover { transform: translateY(-1px); text-decoration: none; }
-    .btn-primary { background: var(--accent); color: #05131f; }
-    @media (prefers-color-scheme: light) { .btn-primary { color: #ffffff; } }
-    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-    section { padding: 48px 0; }
-    h2 { font-size: 1.65rem; letter-spacing: -0.02em; margin: 0 0 10px; }
-    .section-sub { color: var(--muted); margin: 0 0 26px; max-width: 680px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+    .hero-metrics strong{color:#f4f4f5;display:block;font-size:18px;font-family:Geist,sans-serif;letter-spacing:-.03em;margin-bottom:3px}
+
+    .field{
+      position:absolute;inset:0 -26% 0 24%;width:105%;height:100%;
+      opacity:.52;pointer-events:none;z-index:1;
     }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; box-shadow: var(--shadow);
+    .field path{
+      fill:none;stroke:#c5ff41;stroke-width:1.4;
+      transform-origin:center;
+      animation:fieldmove 5s ease-in-out infinite alternate;
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .compare {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
+    .field path:nth-child(even){animation-duration:6.5s;animation-direction:alternate-reverse;opacity:.65}
+    .hero:after{
+      content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+      background:linear-gradient(110deg,transparent 35%,#c5ff4112 50%,transparent 65%);
+      background-size:250% 100%;
+      animation:sweep 6s linear infinite;
     }
-    .plan-badge { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
-    .price { font-size: 2rem; font-weight: 700; margin: 8px 0 4px; }
-    .price small { font-size: 0.92rem; color: var(--muted); font-weight: 500; }
-    ul.features { list-style: none; padding: 0; margin: 16px 0 0; }
-    ul.features li { padding: 6px 0; border-top: 1px solid var(--border); font-size: 0.92rem; color: var(--muted); }
-    ul.features li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
-    .privacy-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 24px;
+
+    /* 3D Scroll-Driven Laptop Showcase */
+    .tour-wrapper{
+      position:relative;
+      height:360vh;
+      border-bottom:1px solid #303236;
+      padding:0;
     }
-    .privacy-box p, .privacy-box li { color: var(--muted); font-size: 0.93rem; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 42px; color: var(--muted); font-size: 0.88rem;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    .tour-sticky{
+      position:sticky;top:0;height:100vh;
+      display:flex;flex-direction:column;justify-content:center;
+      overflow:hidden;padding-top:64px;
+    }
+    .tour-grid{
+      display:grid;
+      grid-template-columns:minmax(290px,380px) minmax(0,1fr);
+      gap:48px;align-items:center;
+    }
+    .tour-copy h2{font-size:clamp(30px,3.8vw,50px);margin:12px 0 16px}
+    .tour-step-desc{font-size:15px;color:#b9bbc1;min-height:76px;transition:opacity .25s}
+    .tour-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+    .tour-pill{
+      font:500 11px 'Geist Mono',monospace;
+      padding:7px 11px;border-radius:999px;
+      border:1px solid #35373c;background:#17181c;color:#aeb0b4;
+      cursor:pointer;transition:all .2s;
+    }
+    .tour-pill:hover{border-color:#c5ff41;color:#f4f4f5}
+    .tour-pill.active{background:#c5ff41;border-color:#c5ff41;color:#101114;font-weight:600}
+    .tour-bar{height:3px;background:#26282d;border-radius:4px;margin-top:20px;overflow:hidden}
+    .tour-bar i{display:block;height:100%;width:0;background:#c5ff41;box-shadow:0 0 10px #c5ff41}
+
+    /* Pure CSS 3D Laptop */
+    .laptop-scene{
+      perspective:1650px;
+      perspective-origin:50% 42%;
+      display:flex;align-items:center;justify-content:center;
+      min-height:460px;position:relative;
+    }
+    .laptop-glow{
+      position:absolute;width:72%;height:58%;border-radius:50%;
+      background:radial-gradient(circle,#c5ff4126 0%,transparent 70%);
+      filter:blur(34px);pointer-events:none;
+    }
+    .laptop-3d{
+      position:relative;
+      width:min(680px,82vw);
+      aspect-ratio:16/10;
+      transform-style:preserve-3d;
+      will-change:transform;
+      transform:rotateX(12deg) rotateY(-22deg) rotateZ(0deg);
+    }
+    .laptop-lid{
+      position:absolute;inset:0;
+      transform-origin:bottom center;
+      transform-style:preserve-3d;
+      will-change:transform;
+      transform:rotateX(-8deg);
+    }
+    .lid-front,.lid-back{
+      position:absolute;inset:0;
+      border-radius:18px 18px 6px 6px;
+      backface-visibility:hidden;
+    }
+    .lid-front{
+      background:linear-gradient(160deg,#1d1f24 0%,#0b0c0e 100%);
+      border:1.5px solid #40434a;
+      padding:14px 14px 18px;
+      box-shadow:inset 0 1px 0 #ffffff1a, 0 28px 60px #00000099;
+      display:flex;flex-direction:column;
+    }
+    .lid-cam{
+      width:6px;height:6px;border-radius:50%;
+      background:#2f3238;border:1px solid #4b4f58;
+      margin:0 auto 8px;position:relative;
+    }
+    .lid-cam::after{
+      content:'';position:absolute;inset:1.5px;border-radius:50%;
+      background:#c5ff41;opacity:.65;
+    }
+    .screen-viewport{
+      position:relative;flex:1;overflow:hidden;
+      border-radius:8px;background:#080909;
+      border:1px solid #2a2d33;
+    }
+    .screen-viewport img{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:cover;object-position:top center;
+      opacity:0;transform:scale(1.03);
+      transition:opacity .45s ease, transform .55s ease;
+    }
+    .screen-viewport img.active{opacity:1;transform:scale(1)}
+    .screen-sheen{
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(125deg,#ffffff14 0%,transparent 38%,transparent 70%,#c5ff410b 100%);
+    }
+    .lid-chin{
+      font:600 9px 'Geist Mono',monospace;letter-spacing:.26em;
+      color:#6f7279;text-align:center;margin-top:7px;
+    }
+    .lid-back{
+      background:linear-gradient(145deg,#202329 0%,#0f1014 100%);
+      border:1.5px solid #3c3f46;
+      transform:rotateY(180deg);
+      display:grid;place-items:center;
+      box-shadow:inset 0 1px 0 #ffffff18;
+    }
+    .lid-back img{width:86px;opacity:.92;filter:drop-shadow(0 0 24px #c5ff4155)}
+
+    /* Base / Keyboard Deck */
+    .laptop-base{
+      position:absolute;
+      left:-6%;right:-6%;top:100%;height:68%;
+      transform-origin:top center;
+      transform:rotateX(78deg);
+      transform-style:preserve-3d;
+      background:linear-gradient(180deg,#25282e 0%,#15171b 82%,#0e0f12 100%);
+      border:1.5px solid #3e4148;
+      border-radius:6px 6px 22px 22px;
+      padding:18px 8% 14px;
+      box-shadow:0 36px 80px #000000b5;
+      display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .base-hinge{
+      position:absolute;top:-6px;left:12%;right:12%;height:9px;
+      background:#0b0c0f;border-radius:4px;border:1px solid #34373d;
+    }
+    .kbd{
+      display:grid;grid-template-columns:repeat(14,1fr);gap:4px;
+      padding:10px;border-radius:8px;background:#0d0e11;border:1px solid #2a2c32;
+    }
+    .kbd i{
+      height:15px;border-radius:3px;
+      background:#1d1f24;border-bottom:1.5px solid #c5ff4124;
+    }
+    .kbd i.accent{background:#232c14;border-bottom-color:#c5ff41aa}
+    .kbd i.space{grid-column:span 5}
+    .trackpad{
+      width:30%;height:34%;margin:10px auto 0;
+      border-radius:10px;background:#1a1c21;
+      border:1px solid #33363d;
+    }
+    .base-lip{
+      position:absolute;left:0;right:0;bottom:-12px;height:12px;
+      background:linear-gradient(180deg,#2d3038,#131418);
+      border-radius:0 0 12px 12px;
+      transform-origin:top center;
+      transform:rotateX(-85deg);
+      border-bottom:1px solid #484c55;
+    }
+    .base-lip::after{
+      content:'';position:absolute;left:42%;right:42%;top:2px;height:4px;
+      border-radius:0 0 4px 4px;background:#0b0c0e;
+    }
+
+    /* Animated Telemetry / Engine Demo */
+    .energy-demo{
+      position:relative;overflow:hidden;
+      border:1px solid #35373c;border-radius:18px;
+      margin-top:30px;padding:28px;background:#080909;
+    }
+    .energy-demo svg{width:100%;height:240px;display:block}
+    .orbit{transform-origin:160px 120px;animation:spin 12s linear infinite}
+    .orbit.reverse{animation-direction:reverse;animation-duration:8s}
+    .wave{stroke-dasharray:18 8;animation:flow 2s linear infinite}
+    .module{transform-box:fill-box;transform-origin:center;animation:module 2.8s ease-in-out infinite alternate}
+    .data-line{stroke-dasharray:520;animation:draw 3.4s ease-in-out infinite}
+    .demo-stats{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+      margin-top:20px;padding-top:20px;border-top:1px solid #26282d;
+    }
+    .bar{height:5px;background:#26282d;margin:10px 0 6px;border-radius:5px;overflow:hidden}
+    .bar i{display:block;background:#c5ff41;height:100%;border-radius:5px;transform-origin:left;animation:barpulse 3s ease-in-out infinite}
+
+    /* Grids & Tiles */
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .tile{
+      padding:28px;border:1px solid #35373c;border-radius:16px;
+      background:#17181c;transition:transform .3s,border-color .3s;
+    }
+    .tile:hover{border-color:#c5ff41;transform:translateY(-4px)}
+    .tile p{font-size:15px}
+    .art{height:120px;width:100%;margin-bottom:18px;display:block}
+    .tile .art path,.tile .art rect,.tile .art circle{animation:signal 3s ease-in-out infinite alternate}
+    .tile .art :nth-child(3n){animation-delay:-1s}
+    .tile .art :nth-child(4n){animation-delay:-2s}
+
+    /* Mockup Gallery */
+    .mockup-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+      margin-top:28px;
+    }
+    .mockup-card{
+      border:1px solid #35373c;border-radius:16px;overflow:hidden;
+      background:#080909;cursor:pointer;
+      transition:transform .3s,border-color .3s,box-shadow .3s;
+    }
+    .mockup-card:hover{
+      border-color:#c5ff41;transform:translateY(-4px);
+      box-shadow:0 20px 48px #00000080, 0 0 28px #c5ff4118;
+    }
+    .mockup-card img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+    .mockup-meta{
+      padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+      border-top:1px solid #26282d;font:12px 'Geist Mono',monospace;color:#aeb0b4;
+    }
+    .mockup-meta span:first-child{color:#f4f4f5;font-family:Geist,sans-serif;font-weight:600;font-size:14px}
+
+    /* Lightbox */
+    .lightbox{
+      position:fixed;inset:0;z-index:50;
+      background:#080909eb;backdrop-filter:blur(12px);
+      display:none;align-items:center;justify-content:center;padding:24px;
+    }
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:min(1380px,95vw);max-height:88vh;border-radius:14px;border:1px solid #c5ff4166}
+    .lightbox-close{
+      position:fixed;top:22px;right:26px;
+      background:#17181c;color:#f4f4f5;border:1px solid #3b3d42;
+      border-radius:10px;padding:9px 14px;font:600 12px 'Geist Mono',monospace;cursor:pointer;
+    }
+    .lightbox-close:hover{border-color:#c5ff41;color:#c5ff41}
+
+    /* Plans & Privacy */
+    .price{font-size:48px;font-weight:700;letter-spacing:-.05em;margin:10px 0 6px}
+    .price small{font-size:15px;color:#aeb0b4;font-weight:400;letter-spacing:0}
+    ul.features{list-style:none;padding:0;margin:20px 0 0}
+    ul.features li{padding:10px 0;border-top:1px solid #26282d;font-size:14.5px;color:#b9bbc1}
+    ul.features li::before{content:"✓  ";color:#c5ff41;font-weight:700}
+    .note{
+      border-left:2px solid #c5ff41;padding:16px 22px;margin:22px 0;
+      color:#b9bbc1;font-size:15px;line-height:1.65;background:#17181c;border-radius:0 12px 12px 0;
+    }
+    .privacy-list{padding-left:20px;color:#b9bbc1;font-size:15px;line-height:1.7}
+    .privacy-list li{margin:10px 0}
+    .privacy-list a{color:#c5ff41;text-decoration:underline}
+
+    footer{
+      max-width:1320px;margin:auto;
+      padding:42px 6% 54px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;
+      color:#888;font:12px 'Geist Mono',monospace;
+    }
+    footer a:hover{color:#c5ff41}
+
+    /* Reveals */
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* Keyframes */
+    @keyframes arrival{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+    @keyframes levitate{50%{transform:translateY(-12px) scale(1.06)}}
+    @keyframes fieldmove{to{transform:translate(-34px,48px) rotate(8deg) scale(1.12)}}
+    @keyframes sweep{to{background-position:-250% 0}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes flow{to{stroke-dashoffset:-52}}
+    @keyframes module{to{transform:scale(.68) rotate(32deg);opacity:.58}}
+    @keyframes draw{0%{stroke-dashoffset:520}65%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-520}}
+    @keyframes signal{to{opacity:.28}}
+    @keyframes barpulse{50%{transform:scaleX(.84)}}
+
+    @media(max-width:960px){
+      .tour-grid{grid-template-columns:1fr;gap:28px}
+      .laptop-scene{min-height:330px}
+      .laptop-3d{width:min(540px,84vw)}
+      .demo-stats{grid-template-columns:1fr}
+      .grid,.grid-3,.mockup-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:700px){
+      header{flex-direction:column;align-items:flex-start;gap:10px}
+      nav{width:100%}
+      section{padding:68px 0;scroll-margin-top:105px}
+      .hero{padding-top:148px}
+      .tour-wrapper{height:auto}
+      .tour-sticky{position:relative;height:auto;padding:64px 0}
+      .laptop-base{display:none}
+      .tile{padding:22px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+      .reveal{opacity:1!important;transform:none!important}
+      .tour-wrapper{height:auto}
+      .tour-sticky{position:relative;height:auto;padding:80px 0}
+      .laptop-3d{transform:rotateX(6deg) rotateY(-12deg)!important}
+      .laptop-lid{transform:rotateX(-6deg)!important}
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="container nav">
-      <div class="brand">KYBRN</div>
-      <nav class="nav-links">
-        <a href="#features" data-i18n="nav_features">Funciones</a>
-        <a href="#plans" data-i18n="nav_plans">Gratis vs Pro</a>
-        <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
-        <button id="langToggle" class="lang-btn" type="button">EN</button>
-      </nav>
-    </div>
+    <a class="brand" href="#top">
+      <img src="assets/logo-k.png" alt="KYBRN" />
+      <strong>KYBRN</strong>
+    </a>
+    <nav>
+      <a href="#laptop-tour" data-i18n="nav_tour">Tour 3D</a>
+      <a href="#engine" data-i18n="nav_engine">Motor</a>
+      <a href="#features" data-i18n="nav_features">Funciones</a>
+      <a href="#mockups" data-i18n="nav_mockups">Mockups</a>
+      <a href="#plans" data-i18n="nav_plans">Planes</a>
+      <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
+      <button id="langToggle" class="lang-btn" type="button">EN</button>
+    </nav>
+    <div id="progress"></div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="pill" data-i18n="hero_pill">Windows 10 y 11 · Sin telemetría oculta · 100 % reversible</div>
-      <h1 data-i18n="hero_title">Optimiza energía, GPU, RAM y red sin romper tus juegos</h1>
-      <p class="lead" data-i18n="hero_lead">
-        Cambia al instante entre Jugar, Estudiar y Chill, cierra apps en segundo plano en 1 clic sin borrar shaders y comprueba cada mejora con Pruebas A/B reales usando PresentMon.
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" style="border-bottom:1px solid #303236">
+      <svg class="field" viewBox="0 0 900 700" aria-hidden="true">
+        <path d="M120 680 Q320 420 900 120" />
+        <path d="M40 600 Q360 360 900 200" />
+        <path d="M180 720 Q420 460 920 280" />
+        <path d="M0 490 Q340 280 900 90" />
+        <path d="M260 720 Q480 480 920 380" />
+        <path d="M-40 360 Q320 190 900 40" />
+        <path d="M360 720 Q560 520 940 460" />
+      </svg>
+
+      <div class="hero-inner">
+        <img class="hero-logo" src="assets/logo-k.png" alt="Logo KYBRN" />
+        <div class="micro" data-i18n="hero_pill">Windows 10 y 11 · Sin telemetría oculta · 100 % reversible</div>
+        <h1>KYBRN</h1>
+        <p class="lead" data-i18n="hero_lead">
+          Optimiza energía, GPU, RAM y red sin romper tus juegos. Cada ajuste se verifica en Windows y se revierte en un clic.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9N3WLPKS17TN" data-i18n="cta_store">Obtener en Microsoft Store</a>
+          <a class="btn btn-secondary" href="https://github.com/Deathvks/winpulse-pro/releases/latest" data-i18n="cta_github">Descargar en GitHub</a>
+        </div>
+        <div class="hero-metrics">
+          <div><strong>4</strong><span data-i18n="m1">Perfiles reversibles</span></div>
+          <div><strong>5</strong><span data-i18n="m2">Diagnósticos solo lectura</span></div>
+          <div><strong>0 €</strong><span data-i18n="m3">Sin anuncios ni rastreo</span></div>
+          <div><strong>ES / EN</strong><span data-i18n="m4">Tema Claro, Oscuro y Sistema</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D SCROLL-DRIVEN LAPTOP SHOWCASE -->
+    <div id="laptop-tour" class="tour-wrapper">
+      <div class="tour-sticky">
+        <div class="tour-grid">
+          <div class="tour-copy">
+            <div class="micro" id="tourKicker">01 / 06 · INICIO Y ENERGÍA</div>
+            <h2 id="tourTitle">Perfiles en un clic</h2>
+            <p class="tour-step-desc" id="tourDesc">
+              Alterna entre Jugar (Máximo), Estudiar / Trabajar, Estar Chill y De fábrica. Cierra apps minimizadas (+50 MB) sin borrar cachés de shaders.
+            </p>
+            <div class="tour-pills" id="tourPills">
+              <button class="tour-pill active" data-step="0" type="button">01</button>
+              <button class="tour-pill" data-step="1" type="button">02</button>
+              <button class="tour-pill" data-step="2" type="button">03</button>
+              <button class="tour-pill" data-step="3" type="button">04</button>
+              <button class="tour-pill" data-step="4" type="button">05</button>
+              <button class="tour-pill" data-step="5" type="button">06</button>
+            </div>
+            <div class="tour-bar"><i id="tourBar"></i></div>
+            <p class="micro" style="margin-top:14px;color:#7e828b" data-i18n="tour_hint">↓ Haz scroll para girar el portátil y explorar la app</p>
+          </div>
+
+          <div class="laptop-scene">
+            <div class="laptop-glow"></div>
+            <div class="laptop-3d" id="laptop3d">
+              <div class="laptop-lid" id="laptopLid">
+                <div class="lid-front">
+                  <div class="lid-cam"></div>
+                  <div class="screen-viewport">
+                    <img src="assets/shot-01.jpg" alt="KYBRN Inicio y Energía" class="active" data-screen="0" />
+                    <img src="assets/shot-02.jpg" alt="KYBRN FPS, GPU y CPU" data-screen="1" />
+                    <img src="assets/shot-03.jpg" alt="KYBRN Procesos y RAM" data-screen="2" />
+                    <img src="assets/shot-04.jpg" alt="KYBRN Pruebas A/B" data-screen="3" />
+                    <img src="assets/shot-05.jpg" alt="KYBRN Red y Ratón" data-screen="4" />
+                    <img src="assets/shot-06.jpg" alt="KYBRN Historial" data-screen="5" />
+                    <div class="screen-sheen"></div>
+                  </div>
+                  <div class="lid-chin">KYBRN</div>
+                </div>
+                <div class="lid-back">
+                  <img src="assets/logo-k.png" alt="" />
+                </div>
+              </div>
+              <div class="laptop-base">
+                <div class="base-hinge"></div>
+                <div class="kbd">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="accent"></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i class="accent"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i class="accent"></i><i></i><i></i><i></i><i class="space"></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="trackpad"></div>
+                <div class="base-lip"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE MOTION TELEMETRY DEMO -->
+    <section id="engine" class="reveal">
+      <div class="micro" data-i18n="eng_kicker">TELEMETRÍA EN VIVO</div>
+      <h2 data-i18n="eng_title">Cada cambio se mide, no se imagina</h2>
+      <p style="max-width:700px" data-i18n="eng_sub">
+        Sin trucos milagrosos del registro. KYBRN lee el estado real de Windows antes y después de aplicar cada perfil, y diagnostica cuellos de botella reales en solo lectura.
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/Deathvks/winpulse-pro/releases/latest" data-i18n="cta_github">Descargar para Windows (GitHub)</a>
-        <a class="btn btn-secondary" href="https://apps.microsoft.com/detail/9N3WLPKS17TN" data-i18n="cta_store">Ver en Microsoft Store</a>
+
+      <div class="energy-demo">
+        <svg viewBox="0 0 920 240" aria-hidden="true">
+          <g class="orbit">
+            <circle cx="160" cy="120" r="88" fill="none" stroke="#c5ff41" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="10 8" />
+            <circle cx="248" cy="120" r="5" fill="#c5ff41" />
+          </g>
+          <g class="orbit reverse">
+            <circle cx="160" cy="120" r="58" fill="none" stroke="#f4f4f5" stroke-opacity=".28" stroke-width="1.2" stroke-dasharray="4 10" />
+            <circle cx="102" cy="120" r="4" fill="#f4f4f5" />
+          </g>
+          <rect class="module" x="144" y="104" width="32" height="32" rx="7" fill="#c5ff41" fill-opacity=".2" stroke="#c5ff41" stroke-width="1.6" />
+
+          <path class="wave" d="M310 120 Q390 48 470 120 T630 120 T790 120 T900 120" fill="none" stroke="#c5ff41" stroke-width="2" stroke-opacity=".75" />
+          <path class="data-line" d="M310 176 L410 162 L480 130 L570 138 L660 88 L760 72 L890 60" fill="none" stroke="#f4f4f5" stroke-width="2" />
+          <line x1="310" y1="196" x2="890" y2="196" stroke="#303236" stroke-width="1" />
+          <text x="310" y="218" fill="#7e828b" font-family="Geist Mono, monospace" font-size="11">BASELINE</text>
+          <text x="580" y="218" fill="#7e828b" font-family="Geist Mono, monospace" font-size="11">GAMING PROFILE</text>
+          <text x="805" y="218" fill="#c5ff41" font-family="Geist Mono, monospace" font-size="11">VERIFIED ✓</text>
+        </svg>
+        <div class="demo-stats">
+          <div>
+            <div class="micro" data-i18n="ds1">CPU / ENERGÍA</div>
+            <div class="bar"><i style="width:94%"></i></div>
+            <p class="mono" style="font-size:12px" data-i18n="ds1_v">5–100 % · Turbo agresivo · EcoQoS</p>
+          </div>
+          <div>
+            <div class="micro" data-i18n="ds2">DIAGNÓSTICO BIOS / OS</div>
+            <div class="bar"><i style="width:82%;animation-delay:-1s"></i></div>
+            <p class="mono" style="font-size:12px" data-i18n="ds2_v">VBS · Hz · Game Bar · RAM · ReBAR</p>
+          </div>
+          <div>
+            <div class="micro" data-i18n="ds3">MEMORIA SEGURA</div>
+            <div class="bar"><i style="width:76%;animation-delay:-2s"></i></div>
+            <p class="mono" style="font-size:12px" data-i18n="ds3_v">Auto-cerrar +50 MB · Shaders intactos</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="features">
-      <h2 data-i18n="feat_title">Todo lo que necesitas antes de jugar o trabajar</h2>
-      <p class="section-sub" data-i18n="feat_sub">Cada ajuste se lee de Windows antes y después de aplicarse, y puedes restaurar tu configuración original en cualquier momento.</p>
-      <div class="grid">
-        <article class="card">
-          <h3 data-i18n="f1_t">Perfiles contextuales reversibles</h3>
-          <p data-i18n="f1_d">Jugar (Máximo), Estudiar / Trabajar, Estar Chill y De fábrica, con informe verificable de cada valor modificado.</p>
+    <!-- FEATURES -->
+    <section id="features" class="reveal">
+      <div class="micro" data-i18n="feat_kicker">CAPACIDADES</div>
+      <h2 data-i18n="feat_title">Todo lo que importa antes de jugar o trabajar</h2>
+      <div class="grid-3">
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <rect x="14" y="20" width="54" height="80" rx="10" fill="none" stroke="#c5ff41" stroke-width="1.5"/>
+            <rect x="82" y="34" width="54" height="66" rx="10" fill="none" stroke="#f4f4f5" stroke-opacity=".5" stroke-width="1.5"/>
+            <rect x="150" y="48" width="54" height="52" rx="10" fill="none" stroke="#c5ff41" stroke-opacity=".6" stroke-width="1.5"/>
+            <rect x="218" y="28" width="48" height="72" rx="10" fill="none" stroke="#f4f4f5" stroke-opacity=".35" stroke-width="1.5"/>
+          </svg>
+          <h3 data-i18n="f1_t">Perfiles reversibles</h3>
+          <p data-i18n="f1_d">Jugar (Máximo), Estudiar / Trabajar, Estar Chill y De fábrica, con informe verificable de cada cambio.</p>
         </article>
-        <article class="card">
-          <h3 data-i18n="f2_t">Auto-cerrar 2.º plano (Game Booster)</h3>
-          <p data-i18n="f2_d">Cierra apps minimizadas (+50 MB) en 1 clic o desde la bandeja, respetando juegos, audio, launchers y cachés de shaders.</p>
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <path d="M12 60 H268" stroke="#303236" stroke-width="1"/>
+            <path d="M24 90 Q90 10 140 60 T256 30" fill="none" stroke="#c5ff41" stroke-width="2"/>
+            <circle cx="140" cy="60" r="8" fill="#c5ff41"/>
+          </svg>
+          <h3 data-i18n="f2_t">Game Booster seguro</h3>
+          <p data-i18n="f2_d">Auto-cerrar 2.º plano en 1 clic o desde la bandeja, respetando juegos, audio, launchers y cachés de shaders.</p>
         </article>
-        <article class="card">
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <circle cx="70" cy="60" r="34" fill="none" stroke="#c5ff41" stroke-width="1.5"/>
+            <circle cx="140" cy="60" r="24" fill="none" stroke="#f4f4f5" stroke-opacity=".5" stroke-width="1.5"/>
+            <circle cx="204" cy="60" r="34" fill="none" stroke="#c5ff41" stroke-opacity=".65" stroke-width="1.5"/>
+          </svg>
           <h3 data-i18n="f3_t">Escáner de juegos y dGPU</h3>
-          <p data-i18n="f3_d">Detecta juegos instalados en Steam, Epic, Ubisoft y GOG para crear perfiles por juego o forzar gráfica dedicada sin buscar .exe.</p>
+          <p data-i18n="f3_d">Detecta juegos en Steam, Epic, Ubisoft y GOG para asignar perfil propio o gráfica dedicada sin buscar .exe.</p>
         </article>
-        <article class="card">
-          <h3 data-i18n="f4_t">Atajos globales personalizables</h3>
-          <p data-i18n="f4_d">Alterna perfiles, cierra apps en segundo plano o muestra KYBRN sin salir del juego, eligiendo tus propias teclas.</p>
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <rect x="20" y="34" width="66" height="52" rx="10" fill="none" stroke="#f4f4f5" stroke-opacity=".45" stroke-width="1.5"/>
+            <rect x="106" y="34" width="66" height="52" rx="10" fill="#c5ff41" fill-opacity=".16" stroke="#c5ff41" stroke-width="1.5"/>
+            <rect x="192" y="34" width="66" height="52" rx="10" fill="none" stroke="#f4f4f5" stroke-opacity=".45" stroke-width="1.5"/>
+          </svg>
+          <h3 data-i18n="f4_t">Atajos globales</h3>
+          <p data-i18n="f4_d">Elige tus propias combinaciones para alternar perfiles, cerrar 2.º plano o mostrar KYBRN sin salir del juego.</p>
         </article>
-        <article class="card">
-          <h3 data-i18n="f5_t">Pruebas A/B con PresentMon</h3>
-          <p data-i18n="f5_d">Detección automática e instalación guiada con winget. Exporta tarjetas PNG y resúmenes Markdown de Antes vs Después.</p>
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <path d="M20 96 L80 62 L130 74 L190 36 L260 24" fill="none" stroke="#c5ff41" stroke-width="2"/>
+            <path d="M20 96 L80 78 L130 88 L190 66 L260 58" fill="none" stroke="#f4f4f5" stroke-opacity=".4" stroke-width="1.5"/>
+          </svg>
+          <h3 data-i18n="f5_t">Pruebas A/B PresentMon</h3>
+          <p data-i18n="f5_d">Detección automática, instalación con winget y exportación de tarjeta PNG y resumen Markdown de Antes vs Después.</p>
         </article>
-        <article class="card">
-          <h3 data-i18n="f6_t">Limpieza selectiva y copias en 1 clic</h3>
-          <p data-i18n="f6_d">Cachés de shaders desmarcadas por defecto para evitar tirones. Exporta e importa tus ajustes, exclusiones y perfiles en JSON.</p>
+        <article class="tile">
+          <svg class="art" viewBox="0 0 280 120" aria-hidden="true">
+            <path d="M20 26 H260 M20 60 H200 M20 94 H240" stroke="#c5ff41" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="230" cy="60" r="6" fill="#c5ff41"/>
+          </svg>
+          <h3 data-i18n="f6_t">5 diagnósticos de solo lectura</h3>
+          <p data-i18n="f6_d">VBS/HVCI, Hz del monitor, Game Bar y No molestar, RAM (XMP/EXPO) + ReBAR, discos llenos y temperatura GPU.</p>
         </article>
       </div>
     </section>
 
-    <section id="plans">
-      <h2 data-i18n="plans_title">Modelo freemium transparente</h2>
-      <p class="section-sub" data-i18n="plans_sub">La edición base es completamente funcional y gratuita. Las funciones avanzadas de automatización y pruebas estarán pensadas para la edición Pro en Microsoft Store.</p>
-      <div class="compare">
-        <div class="card">
-          <div class="plan-badge" data-i18n="free_badge">Gratis</div>
+    <!-- MOCKUPS GALLERY -->
+    <section id="mockups" class="reveal">
+      <div class="micro" data-i18n="mock_kicker">GALERÍA REAL · v1.1.80</div>
+      <h2 data-i18n="mock_title">Así se ve KYBRN en Windows 11</h2>
+      <p style="max-width:680px" data-i18n="mock_sub">Pulsa en cualquier captura para ampliarla. Cambian automáticamente entre español e inglés con el selector de arriba.</p>
+
+      <div class="mockup-grid" id="mockupGrid">
+        <div class="mockup-card" data-idx="1">
+          <img src="assets/es/mockup-01.jpg" alt="Inicio y Energía" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk1">Inicio y Energía</span><span>01</span></div>
+        </div>
+        <div class="mockup-card" data-idx="2">
+          <img src="assets/es/mockup-02.jpg" alt="FPS, GPU y CPU" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk2">FPS, GPU y CPU</span><span>02</span></div>
+        </div>
+        <div class="mockup-card" data-idx="3">
+          <img src="assets/es/mockup-03.jpg" alt="Procesos y RAM" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk3">Procesos y RAM</span><span>03</span></div>
+        </div>
+        <div class="mockup-card" data-idx="4">
+          <img src="assets/es/mockup-04.jpg" alt="Pruebas A/B" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk4">Pruebas A/B</span><span>04</span></div>
+        </div>
+        <div class="mockup-card" data-idx="5">
+          <img src="assets/es/mockup-05.jpg" alt="Red y Ratón" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk5">Red y Ratón</span><span>05</span></div>
+        </div>
+        <div class="mockup-card" data-idx="6">
+          <img src="assets/es/mockup-06.jpg" alt="Historial y Restauración" loading="lazy" />
+          <div class="mockup-meta"><span data-i18n="mk6">Historial y Restauración</span><span>06</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section id="plans" class="reveal">
+      <div class="micro" data-i18n="plans_kicker">FREEMIUM TRANSPARENTE</div>
+      <h2 data-i18n="plans_title">Gratis para empezar. Pro para automatizar.</h2>
+      <div class="grid">
+        <div class="tile">
+          <div class="micro" data-i18n="free_badge">Gratis</div>
           <div class="price">0 € <small data-i18n="free_note">para siempre</small></div>
           <ul class="features">
             <li data-i18n="free_1">Perfiles Jugar, Estudiar, Chill y De fábrica</li>
             <li data-i18n="free_2">Auto-cerrar 2.º plano manual y desde la bandeja</li>
             <li data-i18n="free_3">Limpieza selectiva segura (shaders opcionales)</li>
-            <li data-i18n="free_4">Diagnóstico de ping, procesos y punto de restauración</li>
+            <li data-i18n="free_4">Los 5 diagnósticos de solo lectura y ping</li>
             <li data-i18n="free_5">Modo claro / oscuro / sistema e idioma ES / EN</li>
           </ul>
         </div>
-        <div class="card" style="border-color: var(--accent);">
-          <div class="plan-badge" data-i18n="pro_badge">Pro (Hoja de ruta Store)</div>
+        <div class="tile" style="border-color:#c5ff41">
+          <div class="micro" data-i18n="pro_badge">Pro · Hoja de ruta Store</div>
           <div class="price" data-i18n="pro_price">Pago único</div>
           <ul class="features">
             <li data-i18n="pro_1">Todo lo incluido en Gratis</li>
             <li data-i18n="pro_2">Automatización avanzada por juego (Game Booster)</li>
-            <li data-i18n="pro_3">Perfiles ilimitados por juego y sincronización por backup JSON</li>
-            <li data-i18n="pro_4">Exportación PNG y Markdown de pruebas A/B con PresentMon</li>
+            <li data-i18n="pro_3">Perfiles ilimitados por juego y backup JSON en 1 clic</li>
+            <li data-i18n="pro_4">Exportación PNG y Markdown de pruebas A/B</li>
             <li data-i18n="pro_5">Actualizaciones automáticas firmadas por Microsoft Store</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section id="privacy">
+    <!-- PRIVACY POLICY (Keep #privacy anchor intact for Partner Center!) -->
+    <section id="privacy" class="reveal" style="border-bottom:none">
+      <div class="micro" data-i18n="priv_kicker">TRANSPARENCIA</div>
       <h2 data-i18n="priv_title">Política de privacidad</h2>
-      <div class="privacy-box">
-        <p data-i18n="priv_p1"><strong>Última actualización:</strong> diciembre de 2026.</p>
-        <p data-i18n="priv_p2">KYBRN está diseñado para funcionar localmente en tu equipo Windows. No vendemos datos ni mostramos anuncios.</p>
-        <ul>
-          <li data-i18n="priv_l1"><strong>Almacenamiento local:</strong> tus perfiles, historial, atajos globales, preferencias y resultados A/B se guardan únicamente en tu carpeta local de usuario (<code>%LOCALAPPDATA%\WinPulseOptimizer</code>).</li>
-          <li data-i18n="priv_l2"><strong>Estadísticas de uso opcionales:</strong> desactivadas por defecto hasta que aceptas expresamente en la ventana de Privacidad. Solo guardan recuentos agregados locales sin nombres de juegos ni rutas.</li>
-          <li data-i18n="priv_l3"><strong>Conexiones de red:</strong> únicamente las que solicita el usuario (comprobar nuevas versiones en GitHub en la edición clásica, pruebas de ping/carga y apertura de descargas oficiales como PresentMon).</li>
-          <li data-i18n="priv_l4"><strong>Contacto:</strong> puedes abrir una incidencia en <a href="https://github.com/Deathvks/winpulse-pro/issues">GitHub Issues</a> para cualquier consulta de privacidad o soporte.</li>
-        </ul>
+      <div class="note" data-i18n="priv_p2">
+        KYBRN está diseñado para funcionar localmente en tu equipo Windows. No vendemos datos ni mostramos anuncios.
       </div>
+      <ul class="privacy-list">
+        <li data-i18n="priv_l1"><strong>Almacenamiento local:</strong> tus perfiles, historial, atajos globales, preferencias y resultados A/B se guardan únicamente en tu carpeta local de usuario (<code>%LOCALAPPDATA%\WinPulseOptimizer</code>).</li>
+        <li data-i18n="priv_l2"><strong>Estadísticas de uso opcionales:</strong> desactivadas por defecto hasta que aceptas expresamente en la ventana de Privacidad. Solo guardan recuentos agregados locales sin nombres de juegos ni rutas.</li>
+        <li data-i18n="priv_l3"><strong>Conexiones de red:</strong> únicamente las que solicita el usuario (comprobar nuevas versiones en GitHub en la edición clásica, pruebas de ping/carga y apertura de descargas oficiales como PresentMon).</li>
+        <li data-i18n="priv_l4"><strong>Contacto:</strong> puedes abrir una incidencia en <a href="https://github.com/Deathvks/winpulse-pro/issues">GitHub Issues</a> para cualquier consulta de privacidad o soporte.</li>
+      </ul>
+      <p class="mono" style="margin-top:24px;font-size:12px;color:#7e828b" data-i18n="priv_p1">Última actualización: diciembre de 2026.</p>
     </section>
-
-    <footer>
-      <div>© 2026 KYBRN · Deathvks</div>
-      <div>
-        <a href="https://github.com/Deathvks/winpulse-pro">GitHub</a> ·
-        <a href="https://github.com/Deathvks/winpulse-pro/releases" data-i18n="footer_changelog">Registro de cambios</a> ·
-        <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
-      </div>
-    </footer>
   </main>
 
+  <footer>
+    <div>© 2026 KYBRN · Deathvks</div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="https://apps.microsoft.com/detail/9N3WLPKS17TN">Microsoft Store</a>
+      <a href="https://github.com/Deathvks/winpulse-pro">GitHub</a>
+      <a href="https://github.com/Deathvks/winpulse-pro/releases" data-i18n="footer_changelog">Registro de cambios</a>
+      <a href="#privacy" data-i18n="nav_privacy">Privacidad</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" type="button">ESC · CERRAR</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
   <script>
+    const tourData = {
+      es: [
+        { k: "01 / 06 · INICIO Y ENERGÍA", t: "Perfiles en un clic", d: "Alterna entre Jugar (Máximo), Estudiar / Trabajar, Estar Chill y De fábrica. Cierra apps minimizadas (+50 MB) sin borrar cachés de shaders." },
+        { k: "02 / 06 · FPS, GPU Y CPU", t: "Rendimiento sin placebos", d: "Modo Juego, HAGS, optimizaciones en ventana, núcleos activos y 5 diagnósticos en solo lectura (VBS, Hz, Game Bar, RAM/ReBAR, discos y GPU)." },
+        { k: "03 / 06 · PROCESOS Y RAM", t: "Más memoria libre real", d: "Controla Game DVR, prioridad de ventana activa, pausa temporal de servicios pesados y optimización adaptativa de memoria." },
+        { k: "04 / 06 · PRUEBAS A/B", t: "Mide FPS con PresentMon", d: "Detección automática e instalación guiada con winget. Compara A vs B y exporta tarjetas PNG o resúmenes Markdown." },
+        { k: "05 / 06 · RED Y RATÓN", t: "Latencia estable y 1:1", d: "Ajuste TCP/Ethernet, evita recortes de energía en USB/PCIe y desactiva la aceleración del ratón sin permisos extra." },
+        { k: "06 / 06 · 100 % REVERSIBLE", t: "Historial y restauración", d: "Guarda una línea base al abrir y vuelve a tu configuración original de Windows cuando quieras." }
+      ],
+      en: [
+        { k: "01 / 06 · HOME & POWER", t: "Profiles in one click", d: "Switch Gaming (Max), Study / Work, Chill, and Factory. Auto-close heavy minimized apps (+50 MB) without wiping shader caches." },
+        { k: "02 / 06 · FPS, GPU & CPU", t: "Real tuning, no placebos", d: "Game Mode, HAGS, windowed optimizations, unparked cores, and 5 read-only checks (VBS, Hz, Game Bar, RAM/ReBAR, disks & GPU)." },
+        { k: "03 / 06 · PROCESSES & RAM", t: "More real free memory", d: "Control Game DVR, foreground priority, temporary service pausing, and adaptive background memory trimming." },
+        { k: "04 / 06 · A/B BENCHMARKS", t: "Measure FPS with PresentMon", d: "Auto-detection and guided winget install. Compare A vs B and export clean PNG cards or Markdown summaries." },
+        { k: "05 / 06 · NETWORK & MOUSE", t: "Steady latency & 1:1 aim", d: "TCP/Ethernet tuning, USB/PCIe power protection, and instant mouse acceleration toggle with zero UAC." },
+        { k: "06 / 06 · 100% REVERSIBLE", t: "History & full restore", d: "Captures your Windows baseline on launch so you can revert any tweak or restore everything anytime." }
+      ]
+    };
+
     const en = {
+      nav_tour: "3D Tour",
+      nav_engine: "Engine",
       nav_features: "Features",
-      nav_plans: "Free vs Pro",
+      nav_mockups: "Mockups",
+      nav_plans: "Plans",
       nav_privacy: "Privacy",
       hero_pill: "Windows 10 & 11 · No hidden telemetry · 100% reversible",
-      hero_title: "Tune power, GPU, RAM, and network without breaking your games",
-      hero_lead: "Switch instantly between Gaming, Study, and Chill, close background apps in 1 click without wiping shaders, and verify real gains with PresentMon A/B tests.",
-      cta_github: "Download for Windows (GitHub)",
-      cta_store: "View on Microsoft Store",
-      feat_title: "Everything you need before gaming or working",
-      feat_sub: "Every tweak is read back from Windows before and after applying, and you can restore your original baseline anytime.",
-      f1_t: "Reversible contextual profiles",
-      f1_d: "Gaming (Max), Study / Work, Chill, and Factory, with a verifiable report of every changed value.",
-      f2_t: "Auto-close background (Game Booster)",
-      f2_d: "Closes minimized apps (+50 MB) in 1 click or from the tray while protecting games, audio, launchers, and shader caches.",
-      f3_t: "Game scanner & per-game dGPU",
-      f3_d: "Detects installed games from Steam, Epic, Ubisoft, and GOG to create per-game profiles or force your dedicated GPU.",
-      f4_t: "Customizable global shortcuts",
-      f4_d: "Switch profiles, auto-close background apps, or toggle KYBRN without leaving your game using your own key chords.",
-      f5_t: "PresentMon A/B benchmarks",
-      f5_d: "Auto-detection and guided winget install. Export clean Before vs After PNG cards and Markdown summaries.",
-      f6_t: "Selective cleanup & 1-click backup",
-      f6_d: "Shader caches stay unchecked by default to avoid stutter. Export and import your settings, exclusions, and profiles as JSON.",
-      plans_title: "Transparent freemium model",
-      plans_sub: "The core edition is free and fully usable. Advanced automation and export workflows are planned for the Microsoft Store Pro edition.",
+      hero_lead: "Optimize power, GPU, RAM, and network without breaking your games. Every tweak is verified in Windows and reversible in one click.",
+      cta_store: "Get on Microsoft Store",
+      cta_github: "Download on GitHub",
+      m1: "Reversible profiles",
+      m2: "Read-only diagnostics",
+      m3: "No ads or tracking",
+      m4: "Light, Dark & System",
+      tour_hint: "↓ Scroll to rotate the laptop and explore the app",
+      eng_kicker: "LIVE TELEMETRY",
+      eng_title: "Every change is measured, never guessed",
+      eng_sub: "No miracle registry hacks. KYBRN reads back the real Windows state before and after each profile and surfaces real read-only bottlenecks.",
+      ds1: "CPU / POWER",
+      ds1_v: "5–100% · Aggressive boost · EcoQoS",
+      ds2: "BIOS / OS CHECKS",
+      ds2_v: "VBS · Hz · Game Bar · RAM · ReBAR",
+      ds3: "SAFE MEMORY",
+      ds3_v: "Auto-close +50 MB · Shaders intact",
+      feat_kicker: "CAPABILITIES",
+      feat_title: "Everything that matters before gaming or work",
+      f1_t: "Reversible profiles",
+      f1_d: "Gaming (Max), Study / Work, Chill, and Factory, with a verifiable report for every change.",
+      f2_t: "Safe Game Booster",
+      f2_d: "1-click Auto-close background apps from the app or tray, protecting games, audio, launchers, and shaders.",
+      f3_t: "Game scanner & dGPU",
+      f3_d: "Detects Steam, Epic, Ubisoft, and GOG games to create per-game profiles or force dedicated GPU.",
+      f4_t: "Global shortcuts",
+      f4_d: "Pick your own key chords to toggle profiles, close background apps, or show KYBRN in-game.",
+      f5_t: "PresentMon A/B tests",
+      f5_d: "Auto-detection, guided winget install, and shareable PNG card & Markdown Before vs After export.",
+      f6_t: "5 read-only diagnostics",
+      f6_d: "VBS/HVCI, monitor Hz, Game Bar & DND, RAM (XMP/EXPO) & ReBAR, low disk space, and GPU temperature.",
+      mock_kicker: "REAL GALLERY · v1.1.80",
+      mock_title: "How KYBRN looks on Windows 11",
+      mock_sub: "Click any screenshot to enlarge. Headlines automatically switch between Spanish and English.",
+      mk1: "Home & Power",
+      mk2: "FPS, GPU & CPU",
+      mk3: "Processes & RAM",
+      mk4: "A/B Benchmarks",
+      mk5: "Network & Mouse",
+      mk6: "History & Restore",
+      plans_kicker: "TRANSPARENT FREEMIUM",
+      plans_title: "Free to start. Pro to automate.",
       free_badge: "Free",
       free_note: "forever",
       free_1: "Gaming, Study, Chill, and Factory profiles",
       free_2: "Manual & tray 1-click auto-close background apps",
       free_3: "Safe selective cleanup (optional shaders)",
-      free_4: "Ping diagnostics, live processes, and restore point",
+      free_4: "All 5 read-only diagnostics & ping tools",
       free_5: "System / Light / Dark themes and ES / EN UI",
-      pro_badge: "Pro (Store Roadmap)",
+      pro_badge: "Pro · Store Roadmap",
       pro_price: "One-time purchase",
       pro_1: "Everything included in Free",
       pro_2: "Automatic per-game Game Booster workflows",
-      pro_3: "Unlimited per-game profiles & JSON settings backup",
-      pro_4: "PNG & Markdown export for PresentMon A/B reports",
+      pro_3: "Unlimited per-game profiles & 1-click JSON backup",
+      pro_4: "PNG & Markdown export for A/B benchmarks",
       pro_5: "Automatic Microsoft Store signed updates",
+      priv_kicker: "TRANSPARENCY",
       priv_title: "Privacy policy",
-      priv_p1: "<strong>Last updated:</strong> December 2026.",
       priv_p2: "KYBRN is built to run locally on your Windows PC. We do not sell data or display ads.",
       priv_l1: "<strong>Local storage:</strong> profiles, history, global hotkeys, preferences, and A/B results are stored only in your local user folder (<code>%LOCALAPPDATA%\\WinPulseOptimizer</code>).",
       priv_l2: "<strong>Optional usage statistics:</strong> disabled by default until you explicitly opt in under Privacy. Only aggregate local counts are kept, with no game names or file paths.",
       priv_l3: "<strong>Network requests:</strong> only user-initiated actions (checking GitHub releases in the classic edition, ping/load tests, and opening official downloads like PresentMon).",
       priv_l4: "<strong>Contact:</strong> open an issue at <a href=\"https://github.com/Deathvks/winpulse-pro/issues\">GitHub Issues</a> for privacy or support questions.",
+      priv_p1: "Last updated: December 2026.",
       footer_changelog: "Changelog"
     };
+
     const es = {};
     document.querySelectorAll("[data-i18n]").forEach(el => es[el.dataset.i18n] = el.innerHTML);
-    let current = "es";
-    const btn = document.getElementById("langToggle");
+
+    let currentLang = "es";
+    let activeStep = 0;
+
+    const langBtn = document.getElementById("langToggle");
+    const progressEl = document.getElementById("progress");
+    const tourWrapper = document.getElementById("laptop-tour");
+    const laptop3d = document.getElementById("laptop3d");
+    const laptopLid = document.getElementById("laptopLid");
+    const tourKicker = document.getElementById("tourKicker");
+    const tourTitle = document.getElementById("tourTitle");
+    const tourDesc = document.getElementById("tourDesc");
+    const tourBar = document.getElementById("tourBar");
+    const pills = [...document.querySelectorAll(".tour-pill")];
+    const screens = [...document.querySelectorAll(".screen-viewport img")];
+    const mockupCards = [...document.querySelectorAll(".mockup-card")];
+
+    function applyStep(idx) {
+      activeStep = Math.max(0, Math.min(5, idx));
+      const item = tourData[currentLang][activeStep];
+      tourKicker.textContent = item.k;
+      tourTitle.textContent = item.t;
+      tourDesc.textContent = item.d;
+      pills.forEach((p, i) => p.classList.toggle("active", i === activeStep));
+      screens.forEach((img, i) => img.classList.toggle("active", i === activeStep));
+    }
+
     function setLang(lang) {
-      current = lang;
+      currentLang = lang;
       const dict = lang === "en" ? en : es;
       document.documentElement.lang = lang;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         if (dict[el.dataset.i18n]) el.innerHTML = dict[el.dataset.i18n];
       });
-      btn.textContent = lang === "en" ? "ES" : "EN";
+      mockupCards.forEach(card => {
+        const idx = card.dataset.idx;
+        const img = card.querySelector("img");
+        img.src = `assets/${lang}/mockup-0${idx}.jpg`;
+      });
+      langBtn.textContent = lang === "en" ? "ES" : "EN";
+      document.getElementById("lightboxClose").textContent = lang === "en" ? "ESC · CLOSE" : "ESC · CERRAR";
+      applyStep(activeStep);
     }
-    btn.addEventListener("click", () => setLang(current === "es" ? "en" : "es"));
+
+    langBtn.addEventListener("click", () => setLang(currentLang === "es" ? "en" : "es"));
+    pills.forEach(p => p.addEventListener("click", () => {
+      const idx = Number(p.dataset.step);
+      applyStep(idx);
+      const rect = tourWrapper.getBoundingClientRect();
+      const total = tourWrapper.offsetHeight - window.innerHeight;
+      if (total > 0) {
+        const targetY = window.scrollY + rect.top + (total * ((idx + 0.1) / 6));
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+    }));
+
+    // Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const closeLb = () => lightbox.classList.remove("open");
+    mockupCards.forEach(card => card.addEventListener("click", () => {
+      lightboxImg.src = card.querySelector("img").src;
+      lightboxImg.alt = card.querySelector("span").textContent;
+      lightbox.classList.add("open");
+    }));
+    document.getElementById("lightboxClose").addEventListener("click", closeLb);
+    lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLb(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+
+    // Scroll reveal
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    // Smooth 60fps scroll progress + 3D rotating laptop
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let ticking = false;
+
+    function updateScrollAnimations() {
+      ticking = false;
+      const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pageRatio = Math.max(0, Math.min(1, window.scrollY / docMax));
+      progressEl.style.width = `${(pageRatio * 100).toFixed(2)}%`;
+
+      if (reducedMotion || window.innerWidth <= 700) return;
+
+      const rect = tourWrapper.getBoundingClientRect();
+      const scrollable = Math.max(1, tourWrapper.offsetHeight - window.innerHeight);
+      const t = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+      // Continuous cinematic 3D rotation + opening lid + subtle levitation
+      const rotY = -28 + Math.sin(t * Math.PI * 2) * 26 + (t * 14 - 7);
+      const rotX = 16 - Math.sin(t * Math.PI) * 10;
+      const rotZ = Math.sin(t * Math.PI * 2) * 1.8;
+      const scale = 0.94 + Math.sin(t * Math.PI) * 0.08;
+      const liftY = Math.cos(t * Math.PI * 2) * 10;
+      // Lid swings smoothly from slightly closed (-38deg) to crisp open (-4deg) early on
+      const lidAngle = t < 0.18 ? -38 + (t / 0.18) * 34 : -4;
+
+      laptop3d.style.transform = `translateY(${liftY.toFixed(1)}px) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
+      laptopLid.style.transform = `rotateX(${lidAngle.toFixed(2)}deg)`;
+      tourBar.style.width = `${(t * 100).toFixed(1)}%`;
+
+      const stepIdx = Math.min(5, Math.floor(t * 6));
+      if (stepIdx !== activeStep) applyStep(stepIdx);
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScrollAnimations);
+      }
+    }, { passive: true });
+    window.addEventListener("resize", updateScrollAnimations, { passive: true });
+
     if (!navigator.language.toLowerCase().startsWith("es")) setLang("en");
+    updateScrollAnimations();
   </script>
 </body>
 </html>
